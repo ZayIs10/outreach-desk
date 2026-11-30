@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A2540">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Outreach Desk">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<title>Outreach Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: fixed navy rail on the left, white work area; a top bar on tablets, a bottom tab bar on phones. */
+:root{
+  --navy:#0A2540; --navy-2:#13335A; --navy-ink:#0A2540;
+  --green:#9FE2BF; --green-deep:#1F8A5B; --green-soft:#E6F7EE;
+  --bg:#FFFFFF; --surface:#FFFFFF; --panel:#F4F6F9; --line:#DDE3EC; --muted:#5B6B80; --fg:#13213A;
+  --warn:#B7791F; --warn-soft:#FBF1DC; --bad:#B42318; --bad-soft:#FCE8E6;
+  --out-bubble:#0A2540; --out-ink:#FFFFFF; --in-bubble:#F4F6F9;
+  --font:"Darker Grotesque","Segoe UI",system-ui,sans-serif; --mono:"Consolas","SF Mono",ui-monospace,monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0B1626; --surface:#111F33; --panel:#172843; --line:#27405F; --muted:#9FB0C6; --fg:#EEF3F9;
+  --navy:#07192E; --navy-2:#0F2A48; --green-soft:#153A2C; --green-deep:#7BD9A7;
+  --warn-soft:#3A2E12; --warn:#E3B55A; --bad-soft:#3D1A17; --bad:#F09088;
+  --out-bubble:#2A5B9B; --in-bubble:#172843; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0B1626; --surface:#111F33; --panel:#172843; --line:#27405F; --muted:#9FB0C6; --fg:#EEF3F9;
+  --navy:#07192E; --navy-2:#0F2A48; --green-soft:#153A2C; --green-deep:#7BD9A7;
+  --warn-soft:#3A2E12; --warn:#E3B55A; --bad-soft:#3D1A17; --bad:#F09088;
+  --out-bubble:#2A5B9B; --in-bubble:#172843; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18px;line-height:1.35;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:32px;font-weight:800} h2{font-size:22px;font-weight:700} h3{font-size:17px;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green-deep);outline-offset:2px}
+.app{display:flex;min-height:100%}
+.rail{background:var(--navy);color:#fff;width:220px;flex:0 0 220px;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand .f{width:30px;height:30px;background:#fff;color:var(--navy);border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand b{font-size:21px;font-weight:700;letter-spacing:.01em}
+.nav{background:none;border:0;color:#CBD7E6;text-align:left;padding:10px 12px;border-radius:8px;font-size:18px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.nav:hover{background:var(--navy-2);color:#fff}
+.nav[aria-current="page"]{background:var(--green);color:var(--navy-ink)}
+.nav .n{font-size:14px;font-weight:700;background:rgba(255,255,255,.14);padding:1px 8px;border-radius:999px}
+.nav[aria-current="page"] .n{background:rgba(10,37,64,.15)}
+.rail .foot{margin-top:auto;font-size:14px;color:#9FB0C6;padding:0 8px;line-height:1.3}
+main{flex:1;min-width:0;padding:22px 24px 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top .sub{color:var(--muted);font-size:17px;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted)}
+.pill.sample{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.pill.ok{background:var(--green-soft);color:var(--green-deep);border-color:transparent}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--panel);border-radius:var(--radius);padding:14px 16px}
+.kpi .l{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:38px;font-weight:800;line-height:1.05;margin-top:4px}
+.kpi .s{font-size:15px;color:var(--muted);margin-top:2px}
+.kpi.accent{background:var(--green-soft)} .kpi.accent .v{color:var(--green-deep)}
+.two{grid-template-columns:1fr 1fr}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.card h3{margin-bottom:10px}
+.ring{display:flex;align-items:center;gap:16px}
+.ring svg{width:112px;height:112px;flex:0 0 112px}
+.ring .big{font-size:34px;font-weight:800;line-height:1}
+.ring .sm{color:var(--muted);font-size:15px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel);position:sticky;top:0}
+tbody tr{cursor:pointer} tbody tr:hover{background:var(--green-soft)}
+tbody tr.sel{box-shadow:inset 3px 0 0 var(--green-deep)}
+td .name{font-weight:700} td .own{color:var(--muted);font-size:14px}
+select.st{border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--surface);font-size:15px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--panel)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)} .btn.primary:hover{background:var(--navy-2)}
+.btn.green{background:var(--green);color:var(--navy-ink);border-color:var(--green)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=number],input[type=time],select.in,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.4}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;user-select:none}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle .sw{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle input:checked + .sw{background:var(--green-deep)} .toggle input:checked + .sw::after{left:21px}
+.toggle input:focus-visible + .sw{outline:2px solid var(--green-deep);outline-offset:2px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16px}
+.dl dt{color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding-top:3px} .dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.msgbox{background:var(--panel);border-radius:var(--radius);padding:14px 16px;white-space:pre-wrap;line-height:1.45;font-size:18px;min-width:0;overflow-wrap:anywhere}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.openers{display:grid;gap:10px;margin-top:14px}
+.opener{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;gap:8px;min-width:0}
+.opener .h{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.opener .t{white-space:pre-wrap;line-height:1.4;overflow-wrap:anywhere}
+.conv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.thread{background:var(--panel);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:360px;max-height:560px;overflow-y:auto}
+.bub{max-width:82%;padding:9px 12px;border-radius:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+.bub.out{align-self:flex-end;background:var(--out-bubble);color:var(--out-ink);border-bottom-right-radius:3px}
+.bub.in{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:3px}
+.bub .m{display:block;font-size:12px;opacity:.7;margin-top:4px;text-align:right}
+.bub.in .m{text-align:left}
+.sys{align-self:center;font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:2px 10px;border-radius:999px}
+.agent{border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:12px;align-content:start;min-width:0}
+.agent .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.agent .hd b{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green-deep);box-shadow:0 0 0 4px var(--green-soft)}
+.step{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:16px}
+.step .k{color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding-top:3px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.note{font-size:15px;color:var(--muted)}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:15px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.steps div{background:var(--panel);border-radius:6px;padding:6px 8px;font-size:14px;text-align:center;color:var(--muted)}
+.steps div.done{background:var(--green-soft);color:var(--green-deep);font-weight:700}
+.steps div.due{background:var(--navy);color:#fff;font-weight:700}
+@media (max-width:860px){
+  .app{flex-direction:column}
+  .rail{width:auto;flex:none;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 16px;gap:4px}
+  .brand{padding:0 10px 0 0} .brand b{display:none} .rail .foot{display:none}
+  .nav{white-space:nowrap;font-size:16px;padding:7px 10px}
+  main{padding:16px 16px 40px}
+  .two,.conv{grid-template-columns:1fr}
+  h1{font-size:26px}
+}
+/* Opener format editor: plain words are typed, fields are chips (green = sheet column, navy = app field). */
+.tpl{min-height:120px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px}
+.tpl:focus{outline:2px solid var(--green-deep);outline-offset:1px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--green-soft);color:var(--green-deep);border:1px solid var(--green);border-radius:6px;padding:0 8px;font-family:var(--mono);font-size:14px;font-weight:700;line-height:1.6;margin:0 1px;vertical-align:baseline;user-select:none;white-space:nowrap}
+.chip.appf{background:#EAF0FB;color:var(--navy-ink);border-color:#C9D7F2}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent;text-decoration:line-through}
+.chip .x{font-style:normal;opacity:.6;cursor:pointer;padding-left:2px} .chip .x:hover{opacity:1}
+:root[data-theme="dark"] .chip.appf{background:#1C3356;color:#CFE0FA;border-color:#2F4F7A}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .chip.appf{background:#1C3356;color:#CFE0FA;border-color:#2F4F7A} }
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.palette button.chip{cursor:pointer;min-height:30px} .palette button.chip:hover{filter:brightness(.95)}
+.pal-label{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:12px}
+/* Group test: small number tiles per group. */
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mini{background:var(--panel);border-radius:8px;padding:8px 10px;min-width:0}
+.mini .l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mini .v{font-size:26px;font-weight:800;line-height:1.1}
+.mini.accent{background:var(--green-soft)} .mini.accent .v{color:var(--green-deep)}
+
+/* Phone: bottom tab bar, one column, bigger touch targets, fewer table columns. */
+@media (max-width:640px){
+  body{font-size:17px}
+  .rail{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:0;overflow:visible;box-shadow:0 -4px 16px rgba(10,37,64,.18)}
+  .brand{display:none}
+  .nav{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;font-size:12px;letter-spacing:0;padding:7px 1px;border-radius:8px;overflow:hidden}
+  .nav .n{font-size:11px;padding:0 6px}
+  main{padding:14px 16px calc(88px + env(safe-area-inset-bottom,0px))}
+  .top{margin-bottom:12px} .top .sub{font-size:15px}
+  h1{font-size:24px} h2{font-size:20px}
+  .kpis{grid-template-columns:1fr 1fr} .kpi .v{font-size:30px}
+  .ring svg{width:92px;height:92px;flex-basis:92px}
+  .btn{min-height:44px} .row>.btn{flex:1 1 auto;justify-content:center}
+  input[type=text],input[type=number],input[type=time],input[type=url],input[type=password],select.in{min-height:44px}
+  #leadTable th:nth-child(1),#leadTable td:nth-child(1),#leadTable th:nth-child(4),#leadTable td:nth-child(4),#leadTable th:nth-child(5),#leadTable td:nth-child(5),#leadTable th:nth-child(7),#leadTable td:nth-child(7),#leadTable th:nth-child(8),#leadTable td:nth-child(8){display:none}
+  #groupTable th:nth-child(1),#groupTable td:nth-child(1){display:none}
+  .gleads th:nth-child(1),.gleads td:nth-child(1),.gleads th:nth-child(4),.gleads td:nth-child(4),.gleads th:nth-child(6),.gleads td:nth-child(6){display:none}
+  .minis{grid-template-columns:1fr 1fr}
+  th,td{white-space:normal;padding:8px}
+  .thread{min-height:240px;max-height:50vh}
+  .bub{max-width:90%}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .steps{gap:4px} .steps div{padding:5px 2px;font-size:12px}
+  .dl{grid-template-columns:1fr;gap:0 0} .dl dt{padding-top:8px}
+  .tpl{font-size:17px}
+}
+/* Who picks up a number: Owner (tier A), Reception (tier B, clinic WhatsApp), Landline (tier C). */
+.who{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:5px;background:var(--panel);color:var(--muted);margin-left:6px;vertical-align:middle;font-family:var(--font)}
+a.who.ig{background:#E6EEFD;color:#2F6FED;text-decoration:none;text-transform:none} a.who.ig:hover{background:#2F6FED;color:#fff} .who.ok{background:var(--green-soft);color:var(--green-deep)} .who.warn{background:var(--warn-soft);color:var(--warn)} .who.bad{background:var(--bad-soft);color:var(--bad)}
+.nums{display:grid;gap:4px} .nums .mono{font-family:var(--mono)}
+/* Lead details on the Conversation screen, and the Sheet screen grid. */
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+.info .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.info .v{font-size:17px;overflow-wrap:anywhere} .info .v.note{font-size:15px}
+.stages{display:grid;gap:8px;margin-top:8px}
+.stage{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
+.stage .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.stage .body{white-space:pre-wrap;font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+details.more summary{cursor:pointer;font-weight:700;margin:12px 0 6px;color:var(--navy-ink)}
+.sheetwrap{overflow:auto;max-height:calc(100vh - 230px);border:1px solid var(--line);border-radius:var(--radius)}
+#sheetTable{width:max-content;min-width:100%;font-size:15px}
+#sheetTable th,#sheetTable td{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 8px}
+#sheetTable th{z-index:3}
+#sheetTable th:nth-child(1),#sheetTable td:nth-child(1),#sheetTable th:nth-child(2),#sheetTable td:nth-child(2){position:sticky;background:var(--panel);z-index:2}
+#sheetTable th:nth-child(1),#sheetTable td:nth-child(1){left:0;width:56px;min-width:56px;max-width:56px;box-sizing:border-box;color:var(--muted)}
+#sheetTable th:nth-child(2),#sheetTable td:nth-child(2){left:56px;font-weight:700}
+#sheetTable th:nth-child(1),#sheetTable th:nth-child(2){z-index:4}
+#sheetTable td.cell{cursor:text} #sheetTable td.cell:focus{outline:2px solid var(--green-deep);outline-offset:-2px}
+#sheetTable td.pend{background:var(--warn-soft)}
+#sheetTable td.edit{padding:0;overflow:visible;white-space:normal;max-width:none}
+#sheetTable td.edit input,#sheetTable td.edit textarea,#sheetTable td.edit select{width:100%;min-width:220px;border:2px solid var(--green-deep);border-radius:0;padding:5px 8px;font:inherit;background:var(--surface);color:var(--fg)}
+#sheetTable td.edit textarea{min-width:360px;min-height:130px;resize:both}
+/* Search every lead: sticky bar at the top of the work area, results drop down under it. */
+.gsearch{position:sticky;top:0;z-index:20;background:var(--bg);margin:-22px -24px 16px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.gsearch input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-size:18px;background:var(--panel);color:var(--fg);min-height:44px}
+.gsearch input[type=search]:focus{outline:2px solid var(--green-deep);outline-offset:0;background:var(--surface)}
+.gres{position:absolute;left:24px;right:24px;top:calc(100% - 4px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,37,64,.15);max-height:min(70vh,520px);overflow:auto}
+.gres button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;color:var(--fg);font:inherit;cursor:pointer}
+.gres button:hover,.gres button.on{background:var(--panel)}
+.gres .l1{font-weight:700;font-size:17px} .gres .l2{color:var(--muted);font-size:15px;overflow-wrap:anywhere} .gres mark{background:var(--green);color:var(--navy-ink);border-radius:3px}
+.gres .none{padding:12px 14px;color:var(--muted)}
+@media (max-width:860px){ .gsearch{margin:-16px -16px 14px;padding:10px 16px} .gres{left:16px;right:16px} }
+@media (max-width:640px){ .gsearch{margin:-14px -16px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px} .gsearch input[type=search]{font-size:16px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+</style>
+
+<div class="app">
+  <nav class="rail" aria-label="Sections">
+    <div class="brand"><span class="f">F</span><b>Outreach Desk</b></div>
+    <button class="nav" data-go="overview" aria-current="page">Overview</button>
+    <button class="nav" data-go="groups">Group test</button>
+    <button class="nav" data-go="leads">Leads <span class="n" id="navLeads">20</span></button>
+    <button class="nav" data-go="sheet">Sheet</button>
+    <button class="nav" data-go="opener">Opener</button>
+    <button class="nav" data-go="conversation">Conversation <span class="n" id="navDue">0</span></button>
+    <button class="nav" data-go="settings">Settings</button>
+    <div class="foot">Dentist outreach, Klang Valley batch 1. Internal tool, single user.</div>
+  </nav>
+
+  <main>
+    <div class="gsearch" role="search">
+      <input type="search" id="gq" placeholder="Search every lead: clinic, dentist, phone, city, DEN-id, Instagram…" aria-label="Search every lead" autocomplete="off" enterkeyhint="search">
+      <div class="gres" id="gres" hidden></div>
+    </div>
+    <!-- OVERVIEW -->
+    <section id="s-overview">
+      <div class="top">
+        <div><h1>Overview</h1><p class="sub">Openers sent, replies and onboarding for batch 1.</p></div>
+        <span class="pill sample" id="srcPill1">Not connected</span>
+      </div>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two" style="margin-top:14px">
+        <div class="card">
+          <h3>Daily goal</h3>
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"></circle>
+              <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--green-deep)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"></circle>
+              <text id="ringPct" x="60" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)" font-family="inherit">0%</text>
+            </svg>
+            <div>
+              <div class="big" id="goalText">0 / 20</div>
+              <div class="sm">messages sent today</div>
+              <div class="sm" id="goalHint"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Track split</h3>
+          <div class="dl" id="trackSplit"></div>
+          <p class="note" style="margin-top:10px">Track A = asked for the overview. Track B = no reply yet. Set in the follow-up file.</p>
+        </div>
+      </div>
+      <div class="card chart" style="margin-top:14px">
+        <h3>Last 14 days</h3>
+        <div id="chart"></div>
+        <div class="legend"><span><i style="background:var(--navy)"></i>Sent</span><span><i style="background:var(--green-deep)"></i>Replies received</span></div>
+      </div>
+    </section>
+
+    <!-- GROUP TEST -->
+    <section id="s-groups" hidden>
+      <div class="top">
+        <div><h1>Group test</h1><p class="sub">Split leads into Group A and Group B, give each its own opener format, and compare reply rates.</p></div>
+        <span class="pill sample" id="srcPill4">Not connected</span>
+      </div>
+      <div class="card">
+        <h3>A against B</h3>
+        <div class="tablewrap">
+          <table id="gCompare"><thead><tr><th style="width:160px"></th><th>Group A</th><th>Group B</th></tr></thead><tbody></tbody></table>
+        </div>
+        <p class="note" style="margin-top:10px">Rows marked Differs are where the two groups are not the same. Sent and Replied count a message in the thread or a status set by hand.</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">Group details</h3>
+          <div class="row" role="tablist" aria-label="Pick a group"><button class="btn" data-gtab="A" role="tab">Group A</button><button class="btn" data-gtab="B" role="tab">Group B</button></div>
+        </div>
+        <div class="gpanel" data-gpanel="A">
+          <div class="minis"><div class="mini"><div class="l">Leads</div><div class="v" id="gCountA">0</div></div><div class="mini"><div class="l">Sent</div><div class="v" id="gSentA">0</div></div><div class="mini"><div class="l">Replied</div><div class="v" id="gRepA">0</div></div><div class="mini accent"><div class="l">Reply rate</div><div class="v" id="gRateA">0%</div></div></div>
+          <div class="row" style="margin:12px 0 6px">
+            <label class="toggle"><input type="checkbox" id="gPainOnA"><span class="sw"></span>Pain point</label>
+            <select class="in" id="gPainA" style="width:auto;flex:1;min-width:160px"><option value="afterhours">After-hours gap</option><option value="frontdesk">Front desk overwhelm</option><option value="slow">Slow replies</option></select>
+          </div>
+          <div class="field"><label for="tplA">Opener format A</label></div>
+          <div class="tpl" id="tplA" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Opener format for Group A"></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" data-greset="A">Reset format A to default</button><button class="btn sm" data-gcopy="A">Copy format from Group B</button></div>
+          <div class="field" style="margin-top:10px"><label>Example, first lead in the group</label></div>
+          <div class="msgbox" id="gExA" style="font-size:16px"></div>
+          <div class="checks" id="gChecksA"></div>
+          <div class="row" style="justify-content:space-between;margin-top:18px;margin-bottom:8px"><h3 style="margin:0">Leads in Group A</h3><button class="btn green" data-ggen="A">Generate all Group A openers (Not sent)</button></div>
+          <div class="tablewrap">
+            <table class="gleads" id="gLeadsA"><thead><tr><th>ID</th><th>Clinic</th><th>Number</th><th>Fit</th><th>Status</th><th>Step</th><th>Next action</th></tr></thead><tbody></tbody></table>
+          </div>
+          <p class="note" style="margin-top:8px">Click a row to open its conversation. Number is shown without the 60 for pasting into WhatsApp.</p>
+          <div class="openers" id="gOpenersA"></div>
+        </div>
+        <div class="gpanel" data-gpanel="B">
+          <div class="minis"><div class="mini"><div class="l">Leads</div><div class="v" id="gCountB">0</div></div><div class="mini"><div class="l">Sent</div><div class="v" id="gSentB">0</div></div><div class="mini"><div class="l">Replied</div><div class="v" id="gRepB">0</div></div><div class="mini accent"><div class="l">Reply rate</div><div class="v" id="gRateB">0%</div></div></div>
+          <div class="row" style="margin:12px 0 6px">
+            <label class="toggle"><input type="checkbox" id="gPainOnB"><span class="sw"></span>Pain point</label>
+            <select class="in" id="gPainB" style="width:auto;flex:1;min-width:160px"><option value="afterhours">After-hours gap</option><option value="frontdesk">Front desk overwhelm</option><option value="slow">Slow replies</option></select>
+          </div>
+          <div class="field"><label for="tplB">Opener format B</label></div>
+          <div class="tpl" id="tplB" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Opener format for Group B"></div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" data-greset="B">Reset format B to default</button><button class="btn sm" data-gcopy="B">Copy format from Group A</button></div>
+          <div class="field" style="margin-top:10px"><label>Example, first lead in the group</label></div>
+          <div class="msgbox" id="gExB" style="font-size:16px"></div>
+          <div class="checks" id="gChecksB"></div>
+          <div class="row" style="justify-content:space-between;margin-top:18px;margin-bottom:8px"><h3 style="margin:0">Leads in Group B</h3><button class="btn green" data-ggen="B">Generate all Group B openers (Not sent)</button></div>
+          <div class="tablewrap">
+            <table class="gleads" id="gLeadsB"><thead><tr><th>ID</th><th>Clinic</th><th>Number</th><th>Fit</th><th>Status</th><th>Step</th><th>Next action</th></tr></thead><tbody></tbody></table>
+          </div>
+          <p class="note" style="margin-top:8px">Click a row to open its conversation. Number is shown without the 60 for pasting into WhatsApp.</p>
+          <div class="openers" id="gOpenersB"></div>
+        </div>
+        <h3 style="margin-top:16px">Fields</h3>
+        <p class="note">Click inside the format above where you want the field, then press it here. Green fields are the sheet columns, navy fields are worked out by the app.</p>
+        <div class="pal-label">App fields</div>
+        <div class="palette" id="gPalApp"></div>
+        <div class="pal-label">Sheet columns</div>
+        <div class="palette" id="gPalSheet"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">Which lead goes where</h3>
+          <div class="row"><select class="in" id="gShow" style="width:auto" aria-label="Show leads in"><option value="all">All leads</option><option value="A">Group A only</option><option value="B">Group B only</option><option value="none">No group only</option></select><select class="in" id="gSplitMode" style="width:auto" aria-label="How to split the leads"><option value="turn">Split evenly, in order</option><option value="random">Split evenly, at random</option><option value="half">First half A, second half B</option></select><button class="btn green" id="gSplit">Split A/B</button><button class="btn" id="gClear">Clear groups</button></div>
+        </div>
+        <div class="tablewrap">
+          <table id="groupTable"><thead><tr><th>ID</th><th>Clinic</th><th>Status</th><th>Group</th></tr></thead><tbody></tbody></table>
+        </div>
+        <p class="note" style="margin-top:10px">Groups are saved in this browser only. A lead in a group uses that group's format on the Opener and Conversation screens. Leads in no group use the default format on the Opener screen. Split A/B only moves Not sent leads that have no group yet. Leads already sent keep their group, so the test stays fair.</p>
+      </div>
+    </section>
+
+    <!-- LEADS -->
+    <section id="s-leads" hidden>
+      <div class="top">
+        <div><h1>Leads</h1><p class="sub">Batch 1, Klang Valley. Click a row to open its conversation.</p></div>
+        <div class="row">
+          <select class="in" id="leadShow" style="width:auto" aria-label="Show leads in"><option value="all">All groups</option><option value="A">Group A only</option><option value="B">Group B only</option><option value="none">No group only</option></select>
+          <select class="in" id="leadSort" style="width:auto" aria-label="Order"><option value="sheet">Sheet order</option><option value="owner">Owner's number first</option></select>
+          <select class="in" id="leadSplitMode" style="width:auto" aria-label="How to split the leads"><option value="turn">Split evenly, in order</option><option value="random">Split evenly, at random</option><option value="half">First half A, second half B</option></select>
+          <button class="btn green" id="leadSplit">Split A/B</button>
+          <span class="pill sample" id="srcPill2">Not connected</span>
+          <button class="btn" id="loadSheet2">Load from sheet</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table id="leadTable">
+          <thead><tr><th>ID</th><th>Clinic</th><th>Number</th><th>Group</th><th>Fit</th><th>Status</th><th>Track</th><th>Step</th><th>Next action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">Status values match the sheet: Not sent, Sent, Replied, Demo booked, Trial, Won, Not a fit, Opted out.</p>
+    </section>
+
+    <!-- SHEET -->
+    <section id="s-sheet" hidden>
+      <div class="top">
+        <div><h1>Sheet</h1><p class="sub">Every column of the Google Sheet, one row per lead. Click a cell to edit it. Enter saves to the sheet, Esc cancels. Long cells open as a box, where Ctrl+Enter saves.</p></div>
+        <div class="row">
+          <input type="text" id="sheetQ" placeholder="Search any column" style="width:220px" aria-label="Search the sheet">
+          <span class="pill sample" id="srcPill5">Not connected</span>
+          <button class="btn" id="loadSheet3">Load from sheet</button>
+          <button class="btn" id="sheetCsv">Download CSV</button>
+        </div>
+      </div>
+      <p class="note" id="sheetCount" style="margin-bottom:8px"></p>
+      <div class="sheetwrap"><table id="sheetTable"><thead></thead><tbody></tbody></table></div>
+      <p class="note" style="margin-top:10px">Edits reach the sheet through the same link as the Leads screen. If the link is down the cell is kept here, shown in amber, and sent on the next load. The APP-CONFIG settings row is not shown. New rows are added in Google Sheets, then press Load from sheet.</p>
+    </section>
+
+    <!-- OPENER -->
+    <section id="s-opener" hidden>
+      <div class="top">
+        <div><h1>Opener</h1><p class="sub">Built from the lead record and the opener format. Sender: <b id="senderEcho">Zachary</b>. The company is never named.</p></div>
+        <span class="pill sample" id="srcPill3">Not connected</span>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Lead record</h3>
+          <div class="field" style="margin-bottom:10px"><label for="openerLead">Lead</label><select class="in" id="openerLead"></select></div>
+          <dl class="dl" id="leadRecord"></dl>
+          <div class="field" style="margin-top:10px"><label for="nameUsed">Name used in greeting</label><input type="text" id="nameUsed"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Generated opener</h3><span class="pill ok" id="openerGroupPill" hidden></span></div>
+          <div class="row" style="margin-bottom:10px">
+            <label class="toggle"><input type="checkbox" id="painOn" checked><span class="sw"></span>Pain point</label>
+            <select class="in" id="painPick" style="width:auto;flex:1;min-width:160px">
+              <option value="afterhours">After-hours gap</option>
+              <option value="frontdesk">Front desk overwhelm</option>
+              <option value="slow">Slow replies</option>
+            </select>
+          </div>
+          <p class="notice" id="openerGroupNote" hidden style="margin-bottom:10px"></p>
+          <div class="msgbox" id="openerOut"></div>
+          <div class="checks" id="openerChecks"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="copyOpener">Copy</button>
+            <button class="btn" id="nextLead">Generate for next lead</button>
+            <select class="in" id="genGroup" style="width:auto" aria-label="Generate for"><option value="all">All groups</option><option value="A">Group A only</option><option value="B">Group B only</option><option value="none">No group only</option></select>
+            <button class="btn green" id="genAll">Generate all (Not sent)</button>
+          </div>
+          <div class="row" style="justify-content:space-between;margin:18px 0 10px"><h3 style="margin:0">Bubble 2</h3><span class="note">Send after they answer the opener</span></div>
+          <div class="msgbox" id="b2Out"></div>
+          <div class="checks" id="b2Checks"></div>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="copyB2">Copy bubble 2</button></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Format</h3>
+        <p class="note" style="margin-bottom:8px">Plain words stay exactly as typed. Press a field below to drop it in where the cursor is. Green fields are the sheet columns, named exactly as the column headers in the Google Sheet. Navy fields are worked out by the app. Backspace or the small cross removes a field.</p>
+        <div class="tpl" id="tpl" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Opener format"></div>
+        <div class="pal-label">App fields</div>
+        <div class="palette" id="palApp"></div>
+        <div class="pal-label">Sheet columns</div>
+        <div class="palette" id="palSheet"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="resetTpl">Reset to default</button><span class="note">Saved in this browser and in the sheet (APP-CONFIG).</span></div>
+        <h3 style="margin-top:18px">Bubble 2 format</h3>
+        <p class="note" style="margin-bottom:8px">One format for every group. Click inside it, then press a field above to drop it in.</p>
+        <div class="tpl" id="tpl2" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Bubble 2 format"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="resetTpl2">Reset bubble 2 to default</button></div>
+      </div>
+      <div id="allOpeners" class="openers"></div>
+    </section>
+
+    <!-- CONVERSATION -->
+    <section id="s-conversation" hidden>
+      <div class="top">
+        <div><h1>Conversation</h1><p class="sub">The thread as the agent sees it, and what it proposes next.</p></div>
+        <div class="field" style="min-width:260px"><label for="convLead">Lead</label><select class="in" id="convLead"></select></div>
+      </div>
+      <div class="card" id="leadInfo" style="margin-bottom:14px" hidden>
+        <div class="info" id="infoTop"></div>
+        <details class="more"><summary>Research stages and every sheet column</summary>
+          <div class="stages" id="infoStages"></div>
+          <h3 style="margin-top:14px">All columns</h3>
+          <div class="info" id="infoAll"></div>
+        </details>
+      </div>
+      <div class="conv">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <div><b id="convName"></b><div class="note" id="convMeta"></div></div>
+            <span class="pill" id="convStatus"></span>
+          </div>
+          <div class="row" id="convCopy" style="margin-bottom:10px" hidden>
+            <button class="btn sm" data-copy="clinic" title="Copy the clinic name">Copy clinic name</button>
+            <button class="btn sm" data-copy="phone" title="Copy the number without the 60 country code"><span style="font-family:var(--mono)" id="convLocal"></span> · Copy number</button>
+          </div>
+          <div class="thread" id="thread"></div>
+          <div class="row" style="margin-top:10px">
+            <input type="text" id="simText" placeholder="Simulate an incoming reply, e.g. sure, send the overview" style="flex:1;min-width:200px">
+            <button class="btn" id="simSend">Simulate reply</button>
+          </div>
+          <p class="note" style="margin-top:6px">In the real version this is the WhatsApp trigger: a new message arrives and the agent re-reads the whole thread.</p>
+        </div>
+        <div class="agent">
+          <div class="hd"><b><span class="dot"></span>Agent</b><span class="pill warn">Simulated in this prototype</span></div>
+          <div class="step" id="agentRead"></div>
+          <div class="steps" id="agentSteps"></div>
+          <div><div class="field"><label>Drafted message</label></div><div class="msgbox" id="agentDraft" style="margin-top:4px"></div></div>
+          <div class="checks" id="agentChecks"></div>
+          <div class="row">
+            <button class="btn primary" id="markSent">Mark as sent</button>
+            <button class="btn" id="snooze">Snooze 1 day</button>
+            <button class="btn" id="copyDraft">Copy</button>
+          </div>
+          <p class="note">The agent drafts. It never sends on its own.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="s-settings" hidden>
+      <div class="top"><div><h1>Settings</h1><p class="sub">Formats, pain points, groups and greeting names are saved in this browser and in the sheet, so every browser profile and device opens the same setup. The sheet address and key stay in this browser.</p></div></div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Sending</h3>
+          <div class="grid" style="gap:10px">
+            <div class="field"><label for="goal">Daily goal (messages)</label><input type="number" id="goal" min="1" max="200"></div>
+            <div class="row"><div class="field" style="flex:1"><label for="winFrom">Window from</label><input type="time" id="winFrom"></div><div class="field" style="flex:1"><label for="winTo">Window to</label><input type="time" id="winTo"></div></div>
+            <p class="note">Plan says 15 to 20 first-contact messages a day for the first two weeks, then at most 40.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Names</h3>
+          <div class="grid" style="gap:10px">
+            <div class="field"><label for="openerSender">Opener sender</label><input type="text" id="openerSender"></div>
+            <div class="field"><label for="fuSender">Follow-up sender (voice notes)</label><input type="text" id="fuSender"></div>
+            <div class="field"><label for="spelling">Company spelling in follow-ups</label>
+              <select class="in" id="spelling"><option>Flowlzy</option><option>Flowzy</option></select></div>
+            <div class="notice">Open decision. Notion writes Flowlzy. The opener never uses it either way.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Google Sheet link</h3>
+          <div class="grid" style="gap:10px">
+            <div class="field"><label for="hookBase">n8n address (any link from your n8n is fine, the app trims it)</label><input type="url" id="hookBase" placeholder="https://your-n8n-address/webhook"></div>
+            <div class="field"><label for="hookKey">Key (sent as X-Outreach-Key)</label><input type="password" id="hookKey" autocomplete="off"></div>
+            <div class="row">
+              <button class="btn primary" id="testHook">Test connection</button>
+              <button class="btn" id="loadSheet">Load leads from sheet</button>
+            </div>
+            <p class="note" id="hookStatus">Not connected.</p>
+            <p class="note">The key stays in this browser. The sheet is loaded every time the app opens. Status changes and Mark as sent are written back to the sheet. The published preview link cannot reach the sheet; open the Desktop file or the hosted link.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Shared save</h3>
+          <div class="grid" style="gap:10px">
+            <p class="note" id="cfgStatus">Not connected yet.</p>
+            <div class="row">
+              <button class="btn primary" id="cfgPush">Save to sheet now</button>
+              <button class="btn" id="cfgBackup">Download backup</button>
+              <label class="btn" for="cfgRestore" style="cursor:pointer">Restore backup<input type="file" id="cfgRestore" accept="application/json,.json" style="display:none"></label>
+              <button class="btn" id="cfgUndo" hidden>Undo last sheet load</button>
+            </div>
+            <p class="note">Every change to an opener format, pain point, group or greeting name is written to the sheet row with id APP-CONFIG within two seconds. When the app opens, the newer of the two (this browser or the sheet) wins. The backup file holds everything in this browser, including the key, so keep it private.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- data ---------- */
+const LEADS=[]; /* leads come from the Google Sheet; nothing is stored in this file */
+
+/* Follow-up steps from dentist-followup-sequences.md, exclamation marks removed. Day offsets after Day 0. */
+const DAYS=[2,5,9,14];
+const SEQ={
+ A:{label:"Requested Overview",
+  0:{f:"Text with PDF or video link",t:"Here is the quick overview we talked about, [Name]. Let me know what you think."},
+  1:{f:"Text",t:"Hi [Name], just checking in. Did you have a quick minute to look over how [Co] handles the after-hours messages? Happy to answer any quick questions about how it fits into your current booking flow."},
+  2:{f:"Voice note, 30 to 40 seconds",t:"Hi [Name], [FU] here from [Co]. I sent over that info a few days ago. I am not here to pitch you. I just want to ask a direct question. Is losing track of WhatsApp messages when your front desk gets busy actually a headache for your clinic right now? Or am I trying to solve a problem you already have under control? Either answer helps me. Thanks."},
+  3:{f:"Text plus anonymised screenshot",t:"Hi [Name], thought of you when I saw this. [Attach screenshot] A patient messaged at 11:30pm asking about scaling and polishing prices. The reply went out in 8 seconds and the slot was booked for Saturday morning. Without that, the patient usually messages three other clinics until someone replies. This is what 24/7 coverage looks like in practice."},
+  4:{f:"Text",t:"Hi [Name], I will not message again after this. If handling the message volume is not a priority for the clinic right now, understood. If your team ever needs help with it down the road, you have my number here. Wishing you a good rest of the month."}},
+ B:{label:"No Reply",
+  0:{f:"Text",t:"Hi [Name], quick question. How do you currently handle WhatsApp inquiries that come in after hours? Just curious before I send anything over."},
+  1:{f:"Text, reply to the previous message",t:"Hi [Name], I know clinic hours are packed. Just floating this to the top. Are missed WhatsApp inquiries something you are looking to fix, or is your front desk managing the volume okay?"},
+  2:{f:"Voice note, 30 seconds",t:"Hi [Name], [FU] here. I know I am just a random number in your WhatsApp right now. The reason I reached out is that clinic owners we speak to say their front desk is too swamped with walk-in patients to reply to WhatsApp instantly, so they lose bookings to clinics that reply faster. If your team is already hitting 1-minute reply times, let me know and I will cross you off my list. Thanks."},
+  3:{f:"Text plus screenshot",t:"Hi [Name], still have not connected, but wanted to leave this here. [Attach screenshot] This is how late-night WhatsApp questions turn into booked appointments without anyone touching the phone. It acts as a safety net for your front desk. Open to a 2-minute video of how it works for dental treatments?"},
+  4:{f:"Text",t:"Hi [Name], this will be my last message. Looks like your patient pipeline and WhatsApp are sorted. If things change or your team gets overwhelmed with message volume, feel free to save this number. Take care."}}
+};
+/* Opener (bubble 1) and bubble 2, set 2026-11-30. Bubble 2 goes out after the clinic answers the opener.
+   {{role}} becomes "the owner", "the founder", "the principal dentist"... from the sheet; see roleOf(). */
+const DEFAULT_TPL="Hi {{name}}, {{sender}} here. I saw you're {{role}} of {{clinic}}, so I'll keep it short.\n\nI've been asking clinic front desks what's hardest about WhatsApp. The same two things keep coming up: replying while patients are at the counter, and catching up on the messages that came in overnight. By the time the reply goes out, some patients have gone quiet.\n\nIs that happening at {{clinic}} too, or have you already solved it?";
+const DEFAULT_TPL2="That's what I work on. It's an AI receptionist for WhatsApp. For you, it means three things. Every enquiry gets a reply in under a minute, even at 10pm, so fewer patients book elsewhere while waiting. Your front desk stays with the patient in front of them. And you can see how many enquiries came in and how many became bookings.\n\nIt doesn't replace your team. It takes the repeat questions off them.\n\nWould a 10-minute call this week be useful? I can show you how it would handle a typical enquiry at {{clinic}}.";
+/* Column headers of the sheet, in sheet order. Replaced by the real headers every time the sheet loads. */
+let SHEET_COLS=["id","clinic_name","clinic_group","owner_dentist_name","owner_role","phone_primary","phone_tier","phone_source_url","whatsapp_verified","phone_secondary","phone_secondary_tier","email","website","instagram","facebook","google_maps_url","address","city","state","google_rating","google_reviews","branches","services_high_ticket","runs_ads","whatsapp_cta_on_site","fit_score","est_daily_messages","language","date_collected","outreach_status","last_contact","assigned_to","notes","opener"];
+/* Fields the app works out itself. Everything else in a {{...}} must be a sheet column header. */
+const APP_FIELDS={name:"Dr plus the owner's name (owner_dentist_name, else the decision maker from the research). Empty when nobody is named, then the greeting changes to the clinic",role:"the owner, the founder, the principal dentist, the director... read from owner_role. When the role is unknown the sentence says 'you're at' instead",sender:"Opener sender from Settings",pain:"The pain line, only while the toggle is on",clinic:"clinic_name without the part in brackets",treatment:"First service in services_high_ticket",area:"city without the part in brackets"};
+/* Older saved formats used [Name] style tokens. */
+function migrateTpl(t){ return String(t||"").replace(/\[Name\]/g,"{{name}}").replace(/\[Sender\]/g,"{{sender}}").replace(/\[Pain\]/g,"{{pain}}").replace(/\[Clinic\]/g,"{{clinic}}").replace(/\[Treatment\]/g,"{{treatment}}").replace(/\[City\]/g,"{{area}}"); }
+const PAIN={
+ afterhours:l=>`I noticed ${l.clinicShort} offers ${l.treatment}, and those enquiries tend to come in after 8pm.`,
+ frontdesk:l=>Number(l.branches)>1?`With ${l.branches} branches, I imagine the front desk at ${l.clinicShort} is with patients most of the day.`:`I imagine the front desk at ${l.clinicShort} is with patients most of the day.`,
+ slow:l=>`Clinics we speak to in ${l.cityShort} say a patient who waits an hour for a reply usually books elsewhere.`
+};
+const BANNED=["chatbot","bot","nlp","rag","llm","api","n8n","supabase","platform","software"];
+const STATUSES=["Not sent","Sent","Replied","Demo booked","Trial","Won","Not a fit","Opted out"];
+
+/* ---------- settings ---------- */
+const S={goal:20,winFrom:"09:00",winTo:"18:00",openerSender:"Zachary",fuSender:"Max",spelling:"Flowlzy",tpl:DEFAULT_TPL,tpl2:DEFAULT_TPL2,fmtV:2,painOn:true,pain:"afterhours",hookBase:"",hookKey:""};
+let SAVED_FMTV=2;
+try{ const o=JSON.parse(localStorage.getItem("od-settings")||"{}"); if(Object.keys(o).length) SAVED_FMTV=+o.fmtV||1; Object.assign(S,o); }catch(e){}
+S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2;
+function save(){try{localStorage.setItem("od-settings",JSON.stringify(S))}catch(e){} markCfgChanged();}
+
+/* ---------- A/B group test: two opener formats, each lead in A, B or no group ---------- */
+const G={A:{tpl:DEFAULT_TPL,painOn:true,pain:"afterhours"},B:{tpl:DEFAULT_TPL,painOn:false,pain:"afterhours"},map:{}};
+try{ const g=JSON.parse(localStorage.getItem("od-groups")||"{}"); if(g.A) Object.assign(G.A,g.A); if(g.B) Object.assign(G.B,g.B); if(g.map&&typeof g.map==="object") G.map=g.map; }catch(e){}
+G.A.tpl=migrateTpl(G.A.tpl)||DEFAULT_TPL; G.B.tpl=migrateTpl(G.B.tpl)||DEFAULT_TPL;
+function saveG(){try{localStorage.setItem("od-groups",JSON.stringify(G))}catch(e){} markCfgChanged();}
+function groupOf(l){ const g=G.map[l.id]; return g==="A"||g==="B"?g:""; }
+/* Filters used by the Leads, Opener and Group test screens: all, A, B, or none (no group). */
+function groupFilter(v){ return l=>v==="all"||(v==="none"?!groupOf(l):groupOf(l)===v); }
+function groupLabel(v){ return v==="all"?"all groups":v==="none"?"leads in no group":"Group "+v+" only"; }
+let genSel=null;
+let gTab=(()=>{ try{ return localStorage.getItem("od-gtab")==="B"?"B":"A"; }catch(e){ return "A"; } })();
+function cfgFor(l){ const g=groupOf(l); return g?G[g]:S; }
+/* Sent / replied: the thread or the status dropdown, so a status changed by hand still counts. */
+const SENT_ST=["Sent","Replied","Demo booked","Trial","Won","Opted out"], REPLIED_ST=["Replied","Demo booked","Trial","Won"];
+const isSent=l=>l.thread.some(m=>m.o)||SENT_ST.includes(l.status);
+const isReplied=l=>l.thread.some(m=>!m.o)||REPLIED_ST.includes(l.status);
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function prep(l){
+  /* Name used in messages: no bracket part, and only the first of "A / B" or "A, Area". */
+  l.clinicShort=l.clinic.replace(/\s*\(.*?\)\s*/g," ").split(/\s*\/\s*|,\s/)[0].replace(/\s+/g," ").trim()||l.clinic;
+  const m=l.city.match(/\((.*?)\)/); l.cityShort=m?m[1]:l.city;
+  const first=(l.services||"").split(/[,;]/)[0].trim().replace(/\s*\(.*?\)/,"");
+  l.treatment=first?(/^[A-Z][a-z]+[A-Z]|Invisalign|All-on/.test(first)?first:first.toLowerCase()):"your treatments";
+  /* Greeting name: owner_dentist_name, else the decision maker the research found (authority cell). First person only. */
+  const dm=authDM(l), src=(l.owner||"").trim()?l.owner:dm.name;
+  const o=String(src||"").split(/;|\/|&|\band\b|,/i)[0].replace(/\(.*?\)/g,"").trim();
+  const bare=o.replace(/^.*?\bDr\.?\s*/i,"").split(/\.\s(?=[A-Z][a-z]+:?\s[a-z])|:|\s-\s/)[0].replace(/\.$/,"").trim();
+  l.nameUsed=bare?"Dr "+bare:"";
+  /* Role: owner_role, else the research role, but only when the research names the same person. */
+  const samePerson=!(l.owner||"").trim()||(bare&&dm.name.toLowerCase().includes(bare.split(" ").pop().toLowerCase()));
+  l.roleUsed=((l.owner||"").trim()?roleOf(l.role):"")||(samePerson?roleOf(dm.role):"");
+  return l;
+}
+/* "REAL: DECISION MAKER = Dr Full Name, Role (source)" in the authority research cell. */
+function authDM(l){ const m=cell(l,"authority").match(/DECISION MAKER\s*[=:]\s*([^\n;]+)/i);
+  if(!m||/^not found/i.test(m[1].trim())) return {name:"",role:""};
+  const s=m[1].trim(), i=s.indexOf(","); return {name:(i<0?s:s.slice(0,i)).replace(/\s*\(.*$/,"").trim(),role:i<0?"":s.slice(i+1).replace(/\s*\(.*$/,"").trim()}; }
+/* owner_role text to the words used in the opener. Unknown roles give "", and the opener then says "you're at". */
+function roleOf(r){ const t=String(r||"").toLowerCase().replace(/owner unknown|ownership not stated|role not stated/g,"");
+  if(/\bowner\b|person in charge/.test(t)) return "the owner";
+  if(/co-?founder/.test(t)) return "a co-founder";
+  if(/\bfounder\b/.test(t)) return "the founder";
+  if(/principal/.test(t)) return "the principal dentist";
+  if(/\bceo\b|chief executive/.test(t)) return "the CEO";
+  if(/director/.test(t)) return "the director";
+  if(/lead dentist|\bleads\b/.test(t)) return "the lead dentist";
+  return ""; }
+LEADS.forEach(prep);
+
+/* ---------- Google Sheet through n8n ---------- */
+let SRC="none", lastLoad=0;
+const today=()=>new Date().toISOString().slice(0,10);
+/* Steps you log (Mark as sent, pasted replies) are kept in this browser, keyed by lead id. */
+let TH={}; try{TH=JSON.parse(localStorage.getItem("od-threads")||"{}")}catch(e){}
+/* Names typed in "Name used in greeting", keyed by lead id. */
+let NAMES={}; try{NAMES=JSON.parse(localStorage.getItem("od-names")||"{}")}catch(e){}
+function saveNames(){try{localStorage.setItem("od-names",JSON.stringify(NAMES))}catch(e){} markCfgChanged();}
+/* Sheet updates that failed to send (n8n down, no network). Applied over the sheet on load and retried. */
+let PENDING={}; try{PENDING=JSON.parse(localStorage.getItem("od-pending")||"{}")}catch(e){}
+function savePending(){try{localStorage.setItem("od-pending",JSON.stringify(PENDING))}catch(e){}}
+function retryPending(){ Object.keys(PENDING).forEach(id=>{ const l=LEADS.find(x=>x.id===id); if(l) pushLead(l,PENDING[id]); else { delete PENDING[id]; savePending(); } }); }
+
+/* ---------- shared save ----------
+   Formats, pain points, group assignments and greeting names are kept in the sheet too, in the row whose id is
+   APP-CONFIG (column notes, as JSON). Browser storage is per Chrome profile and per device; the sheet is shared.
+   Rule: the newer copy wins. CFGMETA.updated is when this browser last changed anything; dirty = not yet in the sheet. */
+const CFG_ID="APP-CONFIG";
+let CFGMETA={updated:0,dirty:false}; try{Object.assign(CFGMETA,JSON.parse(localStorage.getItem("od-cfgmeta")||"{}"))}catch(e){}
+function saveCfgMeta(){try{localStorage.setItem("od-cfgmeta",JSON.stringify(CFGMETA))}catch(e){}}
+let CFG_ROW=false, cfgTimer=null, cfgLastSaved=0;
+function cfgLocalIsCustom(){ return S.tpl!==DEFAULT_TPL||G.A.tpl!==DEFAULT_TPL||G.B.tpl!==DEFAULT_TPL||Object.keys(G.map).length>0||Object.keys(NAMES).length>0; }
+/* First run of this version in a browser that already holds custom formats: count them as changed now, so they reach the sheet. */
+if(!CFGMETA.updated&&cfgLocalIsCustom()){ CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
+/* Format version 2 (2026-11-30): the new opener replaces the old Track B Day 0 format in the default and both groups.
+   The old formats are kept in localStorage "od-tpl-v1". */
+function upgradeFormats(){
+  try{ localStorage.setItem("od-tpl-v1",JSON.stringify({S:S.tpl,A:G.A.tpl,B:G.B.tpl})); }catch(e){}
+  S.tpl=DEFAULT_TPL; G.A.tpl=DEFAULT_TPL; G.B.tpl=DEFAULT_TPL; if(!S.tpl2) S.tpl2=DEFAULT_TPL2; S.fmtV=2;
+  try{ localStorage.setItem("od-settings",JSON.stringify(S)); localStorage.setItem("od-groups",JSON.stringify(G)); }catch(e){}
+}
+if(SAVED_FMTV<2){ upgradeFormats(); CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
+function cfgSnapshot(){ return {v:1,updated:CFGMETA.updated,S:{tpl:S.tpl,tpl2:S.tpl2,fmtV:S.fmtV,painOn:S.painOn,pain:S.pain,openerSender:S.openerSender,fuSender:S.fuSender,spelling:S.spelling,goal:S.goal,winFrom:S.winFrom,winTo:S.winTo},G:{A:G.A,B:G.B,map:G.map},names:NAMES}; }
+function applyCfg(c){
+  if(!c||typeof c!=="object") return false;
+  if(c.S&&typeof c.S==="object"){ const o=Object.assign({},c.S); delete o.hookBase; delete o.hookKey; Object.assign(S,o); }
+  S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2;
+  if(c.G&&typeof c.G==="object"){ if(c.G.A) Object.assign(G.A,c.G.A); if(c.G.B) Object.assign(G.B,c.G.B); if(c.G.map&&typeof c.G.map==="object") G.map=c.G.map; }
+  G.A.tpl=migrateTpl(G.A.tpl)||DEFAULT_TPL; G.B.tpl=migrateTpl(G.B.tpl)||DEFAULT_TPL;
+  if(c.names&&typeof c.names==="object") NAMES=c.names;
+  const old=(+((c.S||{}).fmtV)||1)<2;
+  if(old) upgradeFormats();
+  CFGMETA.updated=old?Date.now():(+c.updated||Date.now()); CFGMETA.dirty=old; saveCfgMeta();
+  try{ localStorage.setItem("od-settings",JSON.stringify(S)); localStorage.setItem("od-groups",JSON.stringify(G)); localStorage.setItem("od-names",JSON.stringify(NAMES)); }catch(e){}
+  return true;
+}
+function markCfgChanged(){ CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); clearTimeout(cfgTimer); cfgTimer=setTimeout(pushCfg,1500); setCfgStatus(); }
+function setCfgStatus(m){
+  const el=$("#cfgStatus"); if(!el) return;
+  if(m){ el.textContent=m; return; }
+  if(SRC!=="sheet") el.textContent="Not connected. Saved in this browser only until the sheet loads.";
+  else if(!CFG_ROW) el.textContent="Shared save is off: the sheet has no row with id APP-CONFIG. Add one (any clinic_name, notes empty) and reload.";
+  else if(CFGMETA.dirty) el.textContent="Changes waiting to be saved to the sheet.";
+  else el.textContent="Saved to the sheet"+(cfgLastSaved?" at "+new Date(cfgLastSaved).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"")+". Every browser and device that opens this sheet gets the same formats, pain points, groups and names.";
+  const u=$("#cfgUndo"); if(u) u.hidden=!localStorage.getItem("od-cfg-prev");
+}
+async function pushCfg(){
+  clearTimeout(cfgTimer);
+  if(SRC!=="sheet"||!CFG_ROW||!CFGMETA.dirty){ setCfgStatus(); return false; }
+  const snap=cfgSnapshot();
+  try{ await hook("update",{method:"POST",body:JSON.stringify({id:CFG_ID,notes:JSON.stringify(snap)})}); if(CFGMETA.updated===snap.updated){ CFGMETA.dirty=false; saveCfgMeta(); } cfgLastSaved=Date.now(); setCfgStatus(); return true; }
+  catch(e){ setCfgStatus("Kept in this browser, sheet not updated yet: "+e.message); return false; }
+}
+/* Called with the APP-CONFIG row from the sheet (or undefined) every time the sheet loads. */
+function mergeCfg(row){
+  CFG_ROW=!!row;
+  if(!row){ setCfgStatus(); return "norow"; }
+  let remote=null; try{ remote=JSON.parse(String(row.notes||"")); }catch(e){ remote=null; }
+  const rU=remote&&typeof remote==="object"?(+remote.updated||0):0;
+  if(remote&&rU>CFGMETA.updated){
+    if(cfgLocalIsCustom()){ try{ localStorage.setItem("od-cfg-prev",JSON.stringify(cfgSnapshot())); }catch(e){} }
+    applyCfg(remote); renderTpl(true); applySavedNames(); if(CFGMETA.dirty) pushCfg(); setCfgStatus(); toast("Formats and groups loaded from the sheet"); return "applied";
+  }
+  if(CFGMETA.dirty||!remote||rU<CFGMETA.updated){ if(!CFGMETA.updated){ CFGMETA.updated=Date.now(); saveCfgMeta(); } CFGMETA.dirty=true; saveCfgMeta(); pushCfg(); return "pushed"; }
+  setCfgStatus(); return "same";
+}
+function backupJson(){ const o={}; ["od-settings","od-groups","od-gtab","od-threads","od-names","od-pending","od-cfgmeta"].forEach(k=>{ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} }); return JSON.stringify({app:"outreach-desk",saved:new Date().toISOString(),data:o},null,1); }
+function restoreBackup(text){
+  let j; try{ j=JSON.parse(text); }catch(e){ toast("That file is not an Outreach Desk backup"); return false; }
+  const d=j&&j.data&&typeof j.data==="object"?j.data:null; if(!d||!Object.keys(d).some(k=>k.startsWith("od-"))){ toast("That file is not an Outreach Desk backup"); return false; }
+  Object.keys(d).forEach(k=>{ if(!k.startsWith("od-")||k==="od-cfgmeta") return; let v=d[k];
+    if(k==="od-settings"){ try{ const o=JSON.parse(v); if(!o.hookBase) o.hookBase=S.hookBase; if(!o.hookKey) o.hookKey=S.hookKey; v=JSON.stringify(o); }catch(e){ return; } }
+    try{ localStorage.setItem(k,String(v)); }catch(e){} });
+  try{ localStorage.setItem("od-cfgmeta",JSON.stringify({updated:Date.now(),dirty:true})); }catch(e){}
+  toast("Backup restored, reloading"); if(!window.__noReload) setTimeout(()=>location.reload(),600); return true;
+}
+function saveThreads(){ LEADS.forEach(l=>{ if(l.thread.length) TH[l.id]=l.thread; else delete TH[l.id]; }); try{localStorage.setItem("od-threads",JSON.stringify(TH))}catch(e){} }
+function hookBase(v){ const m=String(v||"").trim().match(/^(https?:\/\/[^\/\s]+)/i); return m?m[1]+"/webhook":""; }
+async function hook(path,opts){
+  const base=hookBase(S.hookBase);
+  if(!base) throw new Error("Set the webhook address in Settings first");
+  const r=await fetch(base+"/outreach/"+path,Object.assign({headers:{"X-Outreach-Key":S.hookKey,"Content-Type":"application/json"}},opts||{}));
+  if(r.status===401||r.status===403) throw new Error("Key refused");
+  if(!r.ok) throw new Error("n8n answered "+r.status);
+  const text=await r.text();
+  if(!text.trim()) throw new Error("n8n answered with nothing. Open Executions in n8n and check the Read sheet node");
+  try{ return JSON.parse(text); }catch(e){ throw new Error("n8n answered with something that is not data"); }
+}
+function rowToLead(raw){
+  const pd=PENDING[raw.id==null?"":String(raw.id).trim()]; const row=Object.assign({},raw,pd||{});
+  const g=k=>row[k]==null?"":String(row[k]).trim();
+  const status=STATUSES.includes(g("outreach_status"))?g("outreach_status"):"Not sent";
+  let thread=status==="Not sent"?[]:(TH[g("id")]||[]);
+  if(!thread.length&&status!=="Not sent"&&g("last_contact")){ const d=Math.max(0,Math.round((Date.now()-new Date(g("last_contact")).getTime())/864e5)); thread=[{d,o:1,k:"opener"}]; }
+  return prep({id:g("id"),clinic:g("clinic_name")||g("id"),owner:g("owner_dentist_name"),role:g("owner_role")||"Unknown",phone:g("phone_primary"),tier:g("phone_tier")||"C",
+    city:g("city")||"",reviews:g("google_reviews"),branches:g("branches")||"1",services:g("services_high_ticket"),fit:+g("fit_score")||0,lang:g("language"),status,thread,row});
+}
+function applySavedNames(){ LEADS.forEach(l=>{ if(typeof NAMES[l.id]==="string") l.nameUsed=NAMES[l.id]; }); }
+async function loadSheet(){
+  setHookStatus("Loading…");
+  try{
+    const rows=await hook("leads");
+    const all=(Array.isArray(rows)?rows:[rows]).filter(r=>r&&r.id);
+    const cfgRow=all.find(r=>String(r.id).trim().toUpperCase()===CFG_ID); const raw=all.filter(r=>r!==cfgRow);
+    const list=raw.map(rowToLead);
+    if(!list.length) throw new Error("Sheet returned no rows with an id");
+    const cols=[]; raw.forEach(r=>Object.keys(r).forEach(k=>{ if(k!=="row_number"&&!cols.includes(k)) cols.push(k); })); if(cols.length){ SHEET_COLS=cols; renderPalette(); renderTpl(true); }
+    LEADS.length=0; LEADS.push(...list); SRC="sheet"; lastLoad=Date.now(); applySavedNames(); retryPending(); mergeCfg(cfgRow);
+    $("#openerLead").innerHTML=leadOptions(); $("#convLead").innerHTML=leadOptions();
+    if(!LEADS.find(l=>l.id===sel)) sel=LEADS[0].id;
+    setHookStatus("Connected. "+list.length+" leads loaded from the sheet at "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+".");
+    renderAll(); toast(list.length+" leads loaded");
+  }catch(e){ setHookStatus("Could not load: "+e.message); toast("Load failed"); }
+}
+async function pushLead(l,fields){
+  if(SRC!=="sheet") return;
+  try{ await hook("update",{method:"POST",body:JSON.stringify(Object.assign({id:l.id},fields))}); if(PENDING[l.id]){ Object.keys(fields).forEach(k=>{ if(PENDING[l.id][k]===fields[k]) delete PENDING[l.id][k]; }); if(!Object.keys(PENDING[l.id]).length) delete PENDING[l.id]; savePending(); } toast("Sheet updated"); }
+  catch(e){ PENDING[l.id]=Object.assign(PENDING[l.id]||{},fields); savePending(); toast("Kept here, sheet not updated yet: "+e.message); }
+}
+function setHookStatus(m){ const el=$("#hookStatus"); if(el) el.textContent=m; }
+function renderSource(){ const t=SRC==="sheet"?"Google Sheet":"Not connected"; ["#srcPill1","#srcPill2","#srcPill3","#srcPill4","#srcPill5"].forEach(s=>{const p=$(s); if(!p) return; p.textContent=t; p.className="pill "+(SRC==="sheet"?"ok":"sample");}); }
+function nameFor(l){return l.nameUsed||"there"}
+function fill(t,l){
+  return t.replace(/\[Name\]/g,nameFor(l)).replace(/\[Clinic\]/g,l.clinicShort).replace(/\[Treatment\]/g,l.treatment)
+   .replace(/\[City\]/g,l.cityShort).replace(/\[Sender\]/g,S.openerSender).replace(/\[FU\]/g,S.fuSender).replace(/\[Co\]/g,S.spelling);
+}
+function fieldValue(k,l,pain){
+  switch(k){ case "name":return l.nameUsed; case "role":return l.roleUsed||""; case "sender":return S.openerSender; case "pain":return pain; case "clinic":return l.clinicShort; case "treatment":return l.treatment; case "area":return l.cityShort; }
+  if(l.row&&Object.prototype.hasOwnProperty.call(l.row,k)) return l.row[k]==null?"":String(l.row[k]).trim();
+  return null;
+}
+function openerInfo(l,cfg){
+  cfg=cfg||cfgFor(l);
+  return tplInfo(cfg.tpl,l,cfg);
+}
+/* Bubble 2: one format for every group, sent after the clinic answers the opener. */
+function bubble2Info(l){ return tplInfo(S.tpl2,l,cfgFor(l)); }
+function bubble2(l){ return bubble2Info(l).t; }
+function bubble2Checks(l){ const i=bubble2Info(l); const c=voiceCheck(i.t); if(i.unknown.length) c.push({c:"bad",t:"Not a sheet column: "+i.unknown.join(", ")}); return c; }
+function tplInfo(t,l,cfg){
+  let pain=cfg.painOn?PAIN[cfg.pain](l):"";
+  /* Nobody named: talk to the clinic. Named but role unknown: do not claim they own it. */
+  if(!l.nameUsed) t=t.replace(/I saw you're \{\{role\}\} (of|at) /g,"I'm reaching out to ");
+  else if(!l.roleUsed) t=t.replace(/you're \{\{role\}\} of /g,"you're at ");
+  if(!l.nameUsed){ t=t.replace(/^Hi \{\{name\}\}, \{\{sender\}\} here\. Quick question\./,"Hi, {{sender}} here. Quick question about {{clinic}}.").replace(/^Hi \{\{name\}\},/,"Hi,"); pain=pain.replace(l.clinicShort,"the clinic"); }
+  const unknown=[];
+  t=t.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g,(m,k)=>{ const v=fieldValue(k,l,pain); if(v===null){ if(!unknown.includes(k)) unknown.push(k); return ""; } return v; });
+  t=t.replace(/[ \t]+/g," ").replace(/ ?\n ?/g,"\n").replace(/ ([.,?])/g,"$1").trim();
+  return {t,unknown};
+}
+function opener(l,cfg){ return openerInfo(l,cfg).t; }
+function openerChecks(l,cfg){ const i=openerInfo(l,cfg); const c=voiceCheck(i.t); if(i.unknown.length) c.push({c:"bad",t:"Not a sheet column: "+i.unknown.join(", ")}); return c; }
+function voiceCheck(t,{company=true}={}){
+  const out=[]; const ex=(t.match(/!/g)||[]).length;
+  out.push(ex?{c:"bad",t:ex+" exclamation mark"+(ex>1?"s":"")}:{c:"ok",t:"No exclamation marks"});
+  const low=t.toLowerCase(); const hits=BANNED.filter(w=>new RegExp("\\b"+w+"\\b").test(low));
+  out.push(hits.length?{c:"bad",t:"Banned: "+hits.join(", ")}:{c:"ok",t:"No banned words"});
+  if(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t)) out.push({c:"bad",t:"Emoji"});
+  if(company) out.push(/flow(l)?zy/i.test(t)?{c:"bad",t:"Names the company"}:{c:"ok",t:"Company not named"});
+  return out;
+}
+function checksHtml(list){return list.map(x=>`<span class="pill ${x.c}">${esc(x.t)}</span>`).join("")}
+function msgText(m,l){ if(m.t) return m.t; if(m.k==="opener") return opener(l); if(m.k==="b2") return bubble2(l); const tr=m.k[0], st=+m.k[1]; return fill(SEQ[tr][st].t,l); }
+function dayLabel(d){ if(d===0) return "Today"; if(d===1) return "Yesterday"; const dt=new Date(); dt.setDate(dt.getDate()-d); return dt.toLocaleDateString("en-MY",{day:"numeric",month:"short"}); }
+
+/* ---------- agent ---------- */
+function agent(l){
+  const th=l.thread; const inc=th.filter(m=>!m.o); const last=inc[inc.length-1];
+  const r={track:"B",cls:"No reply",summary:"",step:null,due:null,draft:"",format:"",done:false,manual:false};
+  if(!th.length){ r.cls="Not contacted"; r.summary="No messages yet. Send the opener from the Opener screen."; r.draft=opener(l); r.format="Text"; r.step=0; r.manual=true; return r; }
+  /* Bubble 2: the first answer to the opener (unless it is a stop) gets bubble 2. After it, only replies that came later count. */
+  const b2i=th.findIndex(m=>m.k==="b2");
+  if(last&&!/remove|stop|unsubscribe|not interested|don't contact|do not contact/i.test(last.t)){
+    if(b2i<0&&th.some(m=>m.k==="opener")){ r.b2=true; r.cls="Replied to the opener"; r.draft=bubble2(l); r.format="Text"; r.summary=`They replied: "${last.t}". Send bubble 2: what you work on, the three outcomes and the 10-minute call ask.`; return r; }
+    if(b2i>=0&&!th.slice(b2i+1).some(m=>!m.o)){ r.cls="Bubble 2 sent"; r.summary="Bubble 2 is sent. Waiting for their answer to the 10-minute call ask."; r.manual=true; return r; }
+  }
+  if(last){
+    const t=last.t.toLowerCase();
+    if(/remove|stop|unsubscribe|not interested|don't contact|do not contact/.test(t)){ r.cls="Opted out"; r.summary="Last incoming message asks to stop. Mark Opted out and never message again."; r.manual=true; r.done=true; return r; }
+    if(/send|overview|video|sure|yes|ok|interested|call|demo/.test(t)){ r.track="A"; r.cls="Asked for overview"; }
+    else { r.cls="Replied with an objection"; r.summary=`They replied: "${last.t}". Reply by hand. Validate, then ask how many WhatsApp messages the clinic gets a day. Follow-up sequence paused.`; r.manual=true; return r; }
+  }
+  const tr=r.track; const outs=th.filter(m=>m.o);
+  if(tr==="A"){ const a0=outs.find(m=>m.k==="A0"); if(!a0){ r.step=0; r.due=0; r.draft=fill(SEQ.A[0].t,l); r.format=SEQ.A[0].f; r.summary="They asked for the overview and nothing has been sent yet. Send the overview now."; return r; } }
+  const base=tr==="A"?outs.find(m=>m.k==="A0"):outs.find(m=>m.k==="opener");
+  const sent=outs.filter(m=>m.k&&m.k[0]===tr&&+m.k[1]>0).length;
+  const sinceBase=base?base.d:0;
+  if(sent>=4){ r.done=true; r.summary=`All 4 follow-ups on Track ${tr} are sent and there was no reply. Sequence complete. Suggest status Not a fit.`; return r; }
+  const next=sent+1; const dueDay=DAYS[sent]; const wait=dueDay-sinceBase;
+  r.step=next; r.due=wait; r.draft=fill(SEQ[tr][next].t,l); r.format=SEQ[tr][next].f;
+  const lastOut=outs[outs.length-1];
+  const lc=s=>s==="Today"?"today":s==="Yesterday"?"yesterday":"on "+s;
+  r.summary=`${th.length} messages read. ${inc.length?"Last reply "+lc(dayLabel(last.d))+" asked for the overview.":"No reply from the clinic."} Last message from us ${lc(dayLabel(lastOut.d))}. Day 0 was ${sinceBase} day${sinceBase===1?"":"s"} ago, so Step ${next} (Day ${dueDay}) is ${wait<=0?"due now":"due in "+wait+" day"+(wait===1?"":"s")}.`;
+  return r;
+}
+
+/* ---------- overview ---------- */
+function metrics(){
+  const sentL=LEADS.filter(isSent);
+  const replied=LEADS.filter(isReplied);
+  const demo=LEADS.filter(l=>["Demo booked","Trial","Won"].includes(l.status));
+  const onboard=LEADS.filter(l=>["Trial","Won"].includes(l.status));
+  const today=LEADS.reduce((n,l)=>n+l.thread.filter(m=>m.o&&m.d===0).length,0);
+  return {sent:sentL.length,replied:replied.length,demo:demo.length,onboard:onboard.length,today,
+    replyRate:sentL.length?Math.round(replied.length/sentL.length*100):0,onRate:sentL.length?Math.round(onboard.length/sentL.length*100):0};
+}
+function renderOverview(){
+  const m=metrics();
+  $("#kpis").innerHTML=[
+    ["Openers sent",m.sent,"of "+LEADS.length+" leads"],
+    ["Replied",m.replied,m.replyRate+"% reply rate"],
+    ["Demo booked",m.demo,"from replies"],
+    ["Onboarded",m.onboard,m.onRate+"% of openers, trial or won"]
+  ].map(([l,v,s],i)=>`<div class="kpi${i===1?" accent":""}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  const pct=Math.min(100,Math.round(m.today/S.goal*100));
+  $("#ringArc").setAttribute("stroke-dashoffset",String(314-314*pct/100)); $("#ringPct").textContent=pct+"%";
+  $("#goalText").textContent=m.today+" / "+S.goal;
+  $("#goalHint").textContent=m.today>=S.goal?"Goal reached. Stop for today.":(S.goal-m.today)+" to go, window "+S.winFrom+" to "+S.winTo;
+  const a=LEADS.filter(l=>agent(l).track==="A"&&l.thread.length).length, b=LEADS.filter(l=>l.thread.length).length-a;
+  $("#trackSplit").innerHTML=`<dt>Track A</dt><dd>${a} leads asked for the overview</dd><dt>Track B</dt><dd>${b} leads with no reply or an objection</dd><dt>Due today</dt><dd>${dueCount()} follow-ups ready to send</dd>`;
+  const sent=Array(14).fill(0), rep=Array(14).fill(0);
+  LEADS.forEach(l=>l.thread.forEach(m=>{ if(m.d<14) (m.o?sent:rep)[13-m.d]++; }));
+  const W=700,H=180,p=28,bw=(W-p*2)/14; const max=Math.max(4,...sent,...rep); const y=v=>H-p-(H-p*2)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Messages sent and replies per day for the last 14 days">`;
+  for(let g=0;g<=max;g+=Math.ceil(max/4)){ s+=`<line x1="${p}" x2="${W-p}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-width="1"/><text x="${p-6}" y="${y(g)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${g}</text>`; }
+  for(let i=0;i<14;i++){ const x=p+i*bw; s+=`<rect x="${x+4}" y="${y(sent[i])}" width="${bw/2-5}" height="${H-p-y(sent[i])}" fill="var(--navy)" rx="2"/><rect x="${x+bw/2}" y="${y(rep[i])}" width="${bw/2-5}" height="${H-p-y(rep[i])}" fill="var(--green-deep)" rx="2"/>`;
+    if(i%2===1||i===13) s+=`<text x="${x+bw/2}" y="${H-p+14}" text-anchor="middle" font-size="11" fill="var(--muted)">${13-i===0?"today":"-"+(13-i)+"d"}</text>`; }
+  $("#chart").innerHTML=s+"</svg>";
+  $("#navDue").textContent=dueCount();
+}
+function dueCount(){return LEADS.filter(l=>{const a=agent(l);return a.step&&a.due!==null&&a.due<=0&&!a.manual&&l.thread.length}).length}
+
+/* ---------- leads ---------- */
+let sel=null;
+function stepNext(a){
+  const step=a.done?"Complete":a.step===0?"Day 0":a.step?`Step ${a.step} / Day ${DAYS[a.step-1]}`:"";
+  const next=a.manual?(a.cls==="Not contacted"?"Send opener":a.cls==="Opted out"?"Do not contact":"Reply by hand"):a.done?"Set Not a fit":a.due<=0?"Due now":"In "+a.due+" day"+(a.due===1?"":"s");
+  return {step,next};
+}
+function renderLeads(){
+  const tb=$("#leadTable tbody");
+  tb.innerHTML=leadOrder(LEADS.filter(groupFilter($("#leadShow").value))).map(l=>{ const a=agent(l); const {step,next}=stepNext(a); const b=buyerNumber(l);
+    return `<tr data-id="${l.id}" class="${l.id===sel?"sel":""}"><td>${l.id}</td><td><div class="name">${esc(l.clinicShort)}</div><div class="own">${esc(l.owner||dmIg(l).name||"Owner not named")} · ${esc(l.cityShort)}${igTag(l)}</div></td><td><span style="font-family:var(--mono)">${esc(localNum(l.phone))}</span>${whoTag(numbers(l)[0]&&numbers(l)[0].tier)}${b.direct&&!b.primary?`<div class="own"><span style="font-family:var(--mono)">${esc(localNum(b.num))}</span>${whoTag("A")}</div>`:""}</td><td><select class="st grp" data-id="${l.id}" aria-label="Group for ${esc(l.clinicShort)}"><option value="">None</option><option value="A"${groupOf(l)==="A"?" selected":""}>A</option><option value="B"${groupOf(l)==="B"?" selected":""}>B</option></select></td><td>${l.fit}</td>
+     <td><select class="st" data-id="${l.id}">${STATUSES.map(s=>`<option${s===l.status?" selected":""}>${s}</option>`).join("")}</select></td><td>${l.thread.length?a.track:""}</td><td>${step}</td><td>${next}</td></tr>`; }).join("")
+   ||`<tr><td colspan="9" class="sys" style="padding:24px;text-align:center">${LEADS.length?"No leads in this group.":SRC==="sheet"?"The sheet has no rows with an id.":"No leads yet. Open Settings, enter the n8n address and key, then press Load leads from sheet."}</td></tr>`;
+  $("#navLeads").textContent=LEADS.length;
+}
+$("#leadTable").addEventListener("click",e=>{ if(e.target.closest("select,a")) return; const tr=e.target.closest("tr[data-id]"); if(!tr) return; sel=tr.dataset.id; go("conversation"); });
+$("#leadTable").addEventListener("change",e=>{ const x=e.target.closest("select.grp"); if(x){ if(x.value) G.map[x.dataset.id]=x.value; else delete G.map[x.dataset.id]; saveG(); renderAll(); toast(x.value?"Moved to Group "+x.value:"Removed from groups"); return; } const s=e.target.closest("select.st"); if(!s) return; const l=LEADS.find(x=>x.id===s.dataset.id); l.status=s.value; renderAll(); toast("Status updated"); pushLead(l,{outreach_status:l.status}); });
+
+/* ---------- opener ---------- */
+function leadOptions(){return LEADS.map(l=>`<option value="${l.id}">${l.id} · ${esc(l.clinicShort)}</option>`).join("")}
+function renderOpener(){
+  const l=LEADS.find(x=>x.id===sel); $("#senderEcho").textContent=S.openerSender;
+  if(!l){ $("#leadRecord").innerHTML=`<dt>Lead</dt><dd>None loaded. Connect the sheet in Settings.</dd>`; $("#nameUsed").value=""; $("#openerOut").textContent="No lead selected."; $("#openerChecks").innerHTML=""; $("#allOpeners").innerHTML=""; return; }
+  $("#openerLead").value=sel;
+  $("#leadRecord").innerHTML=`<dt>Clinic</dt><dd>${esc(l.clinic)}</dd><dt>Owner</dt><dd>${esc(l.owner||"Not named, address the clinic")}${l.role&&l.owner?" · "+esc(l.role):""}</dd><dt>Phone</dt><dd><span style="font-family:var(--mono)">+${l.phone}</span> · Tier ${l.tier}</dd><dt>City</dt><dd>${esc(l.city)}</dd><dt>Services</dt><dd>${esc(l.services||"Not listed")}</dd><dt>Fit</dt><dd>${l.fit} / 5${l.reviews?" · "+l.reviews+" reviews":""} · ${l.branches} branch${l.branches==="1"?"":"es"}</dd><dt>Status</dt><dd>${esc(l.status)}</dd>`;
+  $("#nameUsed").value=l.nameUsed; renderTpl();
+  const g=groupOf(l); const c=cfgFor(l);
+  if(genSel!==sel){ genSel=sel; $("#genGroup").value=g||"none"; $("#allOpeners").innerHTML=""; }
+  $("#painOn").checked=c.painOn; $("#painPick").value=c.pain;
+  const pill=$("#openerGroupPill"); pill.hidden=!g; pill.textContent=g?"Group "+g+" format":"";
+  const note=$("#openerGroupNote"); note.hidden=!g; note.textContent=g?"This lead is in Group "+g+". The pain point switch and the format below are the Group "+g+" settings, shared with the Group test screen. Leads in Group "+(g==="A"?"B":"A")+" use their own format.":"";
+  $("#openerOut").textContent=opener(l); $("#openerChecks").innerHTML=checksHtml(openerChecks(l));
+  $("#b2Out").textContent=bubble2(l); $("#b2Checks").innerHTML=checksHtml(bubble2Checks(l));
+}
+/* ---------- format editor (fields are chips, words are plain text) ---------- */
+function chipHtml(k,inEditor){ const app=k in APP_FIELDS, known=app||SHEET_COLS.includes(k);
+  return `<span class="chip ${app?"appf":known?"":"bad"}" contenteditable="false" data-k="${esc(k)}" title="${esc(app?APP_FIELDS[k]:known?"Sheet column "+k:"Not a column in the sheet, it will be left empty")}">${esc(k)}${inEditor?'<i class="x" title="Remove">\u00d7</i>':""}</span>`; }
+function tplToHtml(t){ return t.split(/(\{\{\s*[A-Za-z0-9_]+\s*\}\})/g).map(p=>{ const m=p.match(/^\{\{\s*([A-Za-z0-9_]+)\s*\}\}$/); return m?chipHtml(m[1],true):esc(p).replace(/\n/g,"<br>"); }).join(""); }
+function htmlToTpl(node){ let out=""; node.childNodes.forEach(n=>{
+  if(n.nodeType===3) out+=n.nodeValue.replace(/\u00a0/g," ");
+  else if(n.nodeType===1){ if(n.classList.contains("chip")) out+="{{"+n.dataset.k+"}}"; else if(n.tagName==="BR") out+="\n"; else { if(/^(DIV|P)$/.test(n.tagName)&&out&&!out.endsWith("\n")) out+="\n"; out+=htmlToTpl(n); } } });
+  return out; }
+let activeEditor=null;
+function makeEditor(el,get,set,after){
+  let range=null;
+  document.addEventListener("selectionchange",()=>{ const s=document.getSelection(); if(s&&s.rangeCount&&el.contains(s.anchorNode)) range=s.getRangeAt(0).cloneRange(); });
+  function changed(){ set(htmlToTpl(el)); if(after) after(); }
+  const api={el,
+    render(force){ if(!force&&document.activeElement===el) return; el.innerHTML=tplToHtml(get()); },
+    insert(k){
+      const tmp=document.createElement("div"); tmp.innerHTML=chipHtml(k,true); const chip=tmp.firstChild;
+      let r=range; if(!r||!el.contains(r.commonAncestorContainer)){ r=document.createRange(); r.selectNodeContents(el); r.collapse(false); }
+      r.deleteContents(); const space=document.createTextNode(" "); r.insertNode(space); r.insertNode(chip);
+      el.focus(); const s=document.getSelection(); const nr=document.createRange(); nr.setStartAfter(space); nr.collapse(true); s.removeAllRanges(); s.addRange(nr); range=nr.cloneRange();
+      changed();
+    }};
+  el.addEventListener("focus",()=>{ activeEditor=api; });
+  el.addEventListener("input",changed);
+  el.addEventListener("click",e=>{ const x=e.target.closest(".x"); if(!x) return; const chip=x.closest(".chip"); const nr=document.createRange(); nr.setStartAfter(chip); nr.collapse(true); chip.remove(); const s=document.getSelection(); s.removeAllRanges(); s.addRange(nr); range=nr.cloneRange(); changed(); });
+  el.addEventListener("paste",e=>{ e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData("text"); document.execCommand("insertText",false,t); });
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); document.execCommand("insertLineBreak"); } });
+  return api;
+}
+function refreshOpenerOut(){ const l=LEADS.find(x=>x.id===sel); if(!l) return; $("#openerOut").textContent=opener(l); $("#openerChecks").innerHTML=checksHtml(openerChecks(l)); $("#b2Out").textContent=bubble2(l); $("#b2Checks").innerHTML=checksHtml(bubble2Checks(l)); }
+/* The Opener screen edits whichever format the selected lead uses: its group's, or the no-group default. */
+function curCfg(){ const l=LEADS.find(x=>x.id===sel); return l?cfgFor(l):S; }
+function saveCfg(c){ if(c===S) save(); else saveG(); }
+const ED=makeEditor($("#tpl"),()=>curCfg().tpl,v=>{const c=curCfg(); c.tpl=v; saveCfg(c);},refreshOpenerOut);
+const EDG={A:makeEditor($("#tplA"),()=>G.A.tpl,v=>{G.A.tpl=v;saveG();},()=>renderGroupExamples()),
+           B:makeEditor($("#tplB"),()=>G.B.tpl,v=>{G.B.tpl=v;saveG();},()=>renderGroupExamples())};
+const ED2=makeEditor($("#tpl2"),()=>S.tpl2,v=>{S.tpl2=v; save();},refreshOpenerOut);
+function renderTpl(force){ ED.render(force); ED2.render(force); EDG.A.render(force); EDG.B.render(force); }
+function paletteHtml(){ return {app:Object.keys(APP_FIELDS).map(k=>`<button type="button" class="chip appf" data-k="${k}" title="${esc(APP_FIELDS[k])}">${k}</button>`).join(""),
+  sheet:SHEET_COLS.map(k=>`<button type="button" class="chip" data-k="${esc(k)}" title="Sheet column ${esc(k)}">${esc(k)}</button>`).join("")}; }
+function renderPalette(){ const h=paletteHtml(); $("#palApp").innerHTML=h.app; $("#palSheet").innerHTML=h.sheet; $("#gPalApp").innerHTML=h.app; $("#gPalSheet").innerHTML=h.sheet; }
+function wirePalette(id,target){ const pal=$(id); pal.addEventListener("mousedown",e=>e.preventDefault()); pal.addEventListener("click",e=>{ const b=e.target.closest("button.chip"); if(b) target().insert(b.dataset.k); }); }
+const opTarget=()=>activeEditor===ED2?ED2:ED;
+wirePalette("#palApp",opTarget); wirePalette("#palSheet",opTarget);
+const groupTarget=()=>EDG[gTab];
+wirePalette("#gPalApp",groupTarget); wirePalette("#gPalSheet",groupTarget);
+$("#openerLead").addEventListener("change",e=>{sel=e.target.value;renderOpener()});
+$("#nameUsed").addEventListener("input",e=>{const l=LEADS.find(x=>x.id===sel); if(!l) return; l.nameUsed=e.target.value.trim(); NAMES[l.id]=l.nameUsed; saveNames(); renderOpener()});
+$("#painOn").addEventListener("change",e=>{const c=curCfg(); c.painOn=e.target.checked; saveCfg(c); renderOpener()});
+$("#painPick").addEventListener("change",e=>{const c=curCfg(); c.pain=e.target.value; saveCfg(c); renderOpener()});
+$("#resetTpl").addEventListener("click",()=>{const c=curCfg(); c.tpl=DEFAULT_TPL; saveCfg(c); renderTpl(true); renderOpener(); toast(c===S?"Format reset":"Group format reset")});
+$("#copyOpener").addEventListener("click",()=>copy($("#openerOut").textContent));
+$("#copyB2").addEventListener("click",()=>copy($("#b2Out").textContent));
+$("#resetTpl2").addEventListener("click",()=>{ S.tpl2=DEFAULT_TPL2; save(); renderTpl(true); renderOpener(); toast("Bubble 2 reset"); });
+$("#nextLead").addEventListener("click",()=>{ const pool=LEADS.filter(groupFilter($("#genGroup").value)); if(!pool.length){ toast("No leads in that group"); return; } const i=pool.findIndex(x=>x.id===sel); sel=pool[(i+1)%pool.length].id; renderOpener(); });
+$("#genGroup").addEventListener("change",()=>{ $("#allOpeners").innerHTML=""; });
+function openersHtml(list,label){
+  return `<h3 style="margin-top:8px">${list.length} openers, ${label}, marked Not sent</h3>`+list.map(l=>{const t=opener(l); const g=groupOf(l);
+    return `<div class="opener"><div class="h"><b>${l.id} · ${esc(l.clinicShort)}${g?" · Group "+g:""}</b><span class="row"><span style="font-family:var(--mono);font-size:15px">${esc(localNum(l.phone))}</span><button class="btn sm cpn" data-id="${l.id}">Copy number</button><button class="btn sm cp">Copy message</button><button class="btn sm cp2" data-id="${l.id}" title="Send after they answer the opener">Copy bubble 2</button></span></div><div class="t">${esc(t)}</div><div class="checks">${checksHtml(openerChecks(l))}</div></div>`}).join("");
+}
+function wireCopy(root){
+  root.querySelectorAll(".cp").forEach(b=>b.addEventListener("click",()=>copy(b.closest(".opener").querySelector(".t").textContent)));
+  root.querySelectorAll(".cp2").forEach(b=>b.addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===b.dataset.id); if(l) copy(bubble2(l)); }));
+  root.querySelectorAll(".cpn").forEach(b=>b.addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===b.dataset.id); if(l) copy(localNum(l.phone)); }));
+}
+$("#genAll").addEventListener("click",()=>{
+  const gf=$("#genGroup").value; const list=LEADS.filter(l=>l.status==="Not sent").filter(groupFilter(gf));
+  $("#allOpeners").innerHTML=openersHtml(list,groupLabel(gf)); wireCopy($("#allOpeners"));
+  toast(list.length+" openers generated");
+});
+
+/* ---------- group test ---------- */
+function groupStats(g){ const leads=LEADS.filter(l=>groupOf(l)===g); const sent=leads.filter(isSent).length; const rep=leads.filter(isReplied).length; return {leads,sent,rep,rate:sent?Math.round(rep/sent*100):0}; }
+function renderGroupExamples(){ ["A","B"].forEach(g=>{ const ex=groupStats(g).leads[0]||LEADS[0]; if(!ex){ $("#gEx"+g).textContent="No leads loaded yet."; $("#gChecks"+g).innerHTML=""; return; } $("#gEx"+g).textContent=opener(ex,G[g]); $("#gChecks"+g).innerHTML=checksHtml(openerChecks(ex,G[g])); }); }
+function renderGroups(){
+  ["A","B"].forEach(g=>{ const st=groupStats(g); $("#gCount"+g).textContent=st.leads.length; $("#gSent"+g).textContent=st.sent; $("#gRep"+g).textContent=st.rep; $("#gRate"+g).textContent=st.rate+"%"; $("#gPainOn"+g).checked=G[g].painOn; $("#gPain"+g).value=G[g].pain; EDG[g].render(); });
+  renderGroupExamples(); renderCompare(); renderGTabs(); renderGroupLeads();
+  $("#groupTable tbody").innerHTML=LEADS.filter(groupFilter($("#gShow").value)).map(l=>`<tr><td>${l.id}</td><td><div class="name">${esc(l.clinicShort)}</div><div class="own">${esc(l.owner||dmIg(l).name||"Owner not named")} · ${esc(l.cityShort)}${igTag(l)}</div></td><td>${esc(l.status)}</td><td><select class="st grp" data-id="${l.id}" aria-label="Group for ${esc(l.clinicShort)}"><option value="">None</option><option value="A"${groupOf(l)==="A"?" selected":""}>A</option><option value="B"${groupOf(l)==="B"?" selected":""}>B</option></select></td></tr>`).join("")
+   ||`<tr><td colspan="4" class="sys" style="padding:24px;text-align:center">${LEADS.length?"No leads in this group.":"No leads yet. Connect the sheet in Settings."}</td></tr>`;
+}
+$("#groupTable").addEventListener("change",e=>{ const x=e.target.closest("select.grp"); if(!x) return; if(x.value) G.map[x.dataset.id]=x.value; else delete G.map[x.dataset.id]; saveG(); renderAll(); toast(x.value?"Moved to Group "+x.value:"Removed from groups"); });
+/* Format shown as read-only chips, for the comparison table. */
+function tplPreview(t){ return t.split(/(\{\{\s*[A-Za-z0-9_]+\s*\}\})/g).map(p=>{ const m=p.match(/^\{\{\s*([A-Za-z0-9_]+)\s*\}\}$/); return m?chipHtml(m[1],false):esc(p).replace(/\n/g,"<br>"); }).join(""); }
+const PAIN_LABEL={afterhours:"After-hours gap",frontdesk:"Front desk overwhelm",slow:"Slow replies"};
+function renderCompare(){
+  const st={A:groupStats("A"),B:groupStats("B")};
+  const painTxt=g=>G[g].painOn?"On · "+PAIN_LABEL[G[g].pain]:"Off";
+  const rows=[
+    ["Leads",st.A.leads.length,st.B.leads.length,false],
+    ["Sent",st.A.sent,st.B.sent,false],
+    ["Replied",st.A.rep,st.B.rep,false],
+    ["Reply rate",st.A.rate+"%",st.B.rate+"%",false],
+    ["Pain point",painTxt("A"),painTxt("B"),painTxt("A")!==painTxt("B")],
+    ["Opener format",tplPreview(G.A.tpl),tplPreview(G.B.tpl),G.A.tpl!==G.B.tpl]
+  ];
+  $("#gCompare tbody").innerHTML=rows.map(([k,a,b,d])=>`<tr><td><b>${k}</b>${d?' <span class="pill" style="margin-left:6px">Differs</span>':""}</td><td style="white-space:normal">${a}</td><td style="white-space:normal">${b}</td></tr>`).join("");
+}
+function renderGroupLeads(){
+  ["A","B"].forEach(g=>{
+    const list=LEADS.filter(l=>groupOf(l)===g);
+    $("#gLeads"+g+" tbody").innerHTML=list.map(l=>{ const a=agent(l); const {step,next}=stepNext(a);
+      return `<tr data-id="${l.id}" class="${l.id===sel?"sel":""}"><td>${l.id}</td><td><div class="name">${esc(l.clinicShort)}</div><div class="own">${esc(l.owner||dmIg(l).name||"Owner not named")} · ${esc(l.cityShort)}${igTag(l)}</div></td><td><span style="font-family:var(--mono)">${esc(localNum(l.phone))}</span>${whoTag(numbers(l)[0]&&numbers(l)[0].tier)}</td><td>${l.fit}</td><td><select class="st gst" data-id="${l.id}" aria-label="Status for ${esc(l.clinicShort)}">${STATUSES.map(x=>`<option${x===l.status?" selected":""}>${x}</option>`).join("")}</select></td><td>${step}</td><td>${next}</td></tr>`; }).join("")
+      ||`<tr><td colspan="7" class="sys" style="padding:20px;text-align:center">No leads in Group ${g} yet. Use Split below, or set a group per lead.</td></tr>`;
+  });
+}
+document.querySelectorAll(".gleads").forEach(tb=>{
+  tb.addEventListener("click",e=>{ if(e.target.closest("select,a")) return; const tr=e.target.closest("tr[data-id]"); if(!tr) return; sel=tr.dataset.id; go("conversation"); });
+  tb.addEventListener("change",e=>{ const x=e.target.closest("select.gst"); if(!x) return; const l=LEADS.find(y=>y.id===x.dataset.id); if(!l) return; l.status=x.value; renderAll(); toast("Status updated"); pushLead(l,{outreach_status:l.status}); });
+});
+function renderGTabs(){
+  document.querySelectorAll("[data-gtab]").forEach(b=>{ const on=b.dataset.gtab===gTab; b.classList.toggle("primary",on); b.setAttribute("aria-selected",on?"true":"false"); });
+  document.querySelectorAll(".gpanel").forEach(p=>p.hidden=p.dataset.gpanel!==gTab);
+}
+$("#s-groups").addEventListener("click",e=>{
+  const t=e.target.closest("[data-gtab]"); if(t){ gTab=t.dataset.gtab; try{localStorage.setItem("od-gtab",gTab)}catch(x){} renderGroups(); return; }
+  const r=e.target.closest("[data-greset]"); if(r){ G[r.dataset.greset].tpl=DEFAULT_TPL; saveG(); renderTpl(true); renderAll(); toast("Format "+r.dataset.greset+" reset"); return; }
+  const gen=e.target.closest("[data-ggen]"); if(gen){ const g=gen.dataset.ggen; const list=LEADS.filter(l=>groupOf(l)===g&&l.status==="Not sent"); const box=$("#gOpeners"+g); box.innerHTML=openersHtml(list,"Group "+g+" only"); wireCopy(box); toast(list.length+" Group "+g+" openers generated"); return; }
+  const c=e.target.closest("[data-gcopy]"); if(c){ const g=c.dataset.gcopy, o=g==="A"?"B":"A"; G[g].tpl=G[o].tpl; saveG(); renderTpl(true); renderAll(); toast("Format "+o+" copied to "+g); return; }
+});
+$("#gShow").addEventListener("change",()=>renderGroups());
+$("#leadShow").addEventListener("change",()=>renderLeads());
+$("#leadSort").addEventListener("change",()=>renderLeads());
+/* Split A/B, on the Leads and Group test screens. Only Not sent leads in no group are moved: a lead that was
+   already sent keeps its group, so the comparison stays fair. Modes: turn = A, B, A, B in list order, topping up
+   the smaller group first; random = the same after a shuffle; half = first half of the list to A, the rest to B. */
+let SPLIT_MODE=(()=>{ try{ const m=localStorage.getItem("od-splitmode"); return ["turn","random","half"].includes(m)?m:"turn"; }catch(e){ return "turn"; } })();
+const SPLIT_LABEL={turn:"evenly, in order",random:"evenly, at random",half:"first half to A, second half to B"};
+function splitAB(mode){
+  const list=LEADS.filter(l=>l.status==="Not sent"&&!groupOf(l));
+  if(!list.length){ toast(LEADS.length?"No Not sent leads without a group":"No leads yet. Connect the sheet in Settings."); return; }
+  if(mode==="random"){ for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; } }
+  if(mode==="half"){ const cut=Math.ceil(list.length/2); list.forEach((l,i)=>{ G.map[l.id]=i<cut?"A":"B"; }); }
+  else { let a=groupStats("A").leads.length, b=groupStats("B").leads.length; list.forEach(l=>{ if(a<=b){G.map[l.id]="A";a++;} else {G.map[l.id]="B";b++;} }); }
+  saveG(); renderAll();
+  const n={A:0,B:0}; list.forEach(l=>n[G.map[l.id]]++);
+  toast(list.length+" leads split "+SPLIT_LABEL[mode]+": "+n.A+" to A, "+n.B+" to B");
+}
+function renderSplitMode(){ ["#gSplitMode","#leadSplitMode"].forEach(s=>{ $(s).value=SPLIT_MODE; }); }
+["#gSplitMode","#leadSplitMode"].forEach(s=>$(s).addEventListener("change",e=>{ SPLIT_MODE=e.target.value; try{localStorage.setItem("od-splitmode",SPLIT_MODE)}catch(x){} renderSplitMode(); }));
+renderSplitMode();
+$("#gSplit").addEventListener("click",()=>splitAB(SPLIT_MODE));
+$("#leadSplit").addEventListener("click",()=>splitAB(SPLIT_MODE));
+$("#gClear").addEventListener("click",()=>{ G.map={}; saveG(); renderAll(); toast("Groups cleared"); });
+["A","B"].forEach(g=>{ $("#gPainOn"+g).addEventListener("change",e=>{G[g].painOn=e.target.checked;saveG();renderAll()}); $("#gPain"+g).addEventListener("change",e=>{G[g].pain=e.target.value;saveG();renderAll()}); });
+
+/* ---------- conversation ---------- */
+function renderConv(){
+  const l=LEADS.find(x=>x.id===sel); renderLeadInfo(l);
+  if(!l){ $("#convCopy").hidden=true; $("#convName").textContent="No lead selected"; $("#convMeta").textContent="Connect the sheet in Settings, then pick a lead."; $("#convStatus").textContent=""; $("#convStatus").className="pill"; $("#thread").innerHTML=`<div class="sys">No messages yet</div>`; $("#agentRead").innerHTML=""; $("#agentSteps").innerHTML=""; $("#agentDraft").textContent=""; $("#agentChecks").innerHTML=""; $("#markSent").disabled=true; return; }
+  $("#convLead").value=sel;
+  $("#convName").textContent=l.clinicShort; $("#convMeta").innerHTML=esc(l.owner||dmIg(l).name||"Owner not named")+igTag(l)+" · +"+esc(l.phone)+whoTag(numbers(l)[0]&&numbers(l)[0].tier)+" · "+esc(l.cityShort);
+  $("#convCopy").hidden=!l.phone&&!l.clinic; $("#convLocal").textContent=localNum(l.phone);
+  const st=$("#convStatus"); st.textContent=l.status; st.className="pill "+(["Demo booked","Trial","Won"].includes(l.status)?"ok":l.status==="Opted out"||l.status==="Not a fit"?"bad":"");
+  const th=$("#thread");
+  th.innerHTML=l.thread.length?l.thread.map(m=>`<div class="bub ${m.o?"out":"in"}">${esc(msgText(m,l))}<span class="m">${dayLabel(m.d)}${m.o?" · "+(m.k==="opener"?S.openerSender:m.k==="b2"?S.openerSender+" · Bubble 2":m.k?"Track "+m.k[0]+(m.k[1]==="0"?" Day 0":" Step "+m.k[1]):S.fuSender):""}</span></div>`).join(""):`<div class="sys">No messages yet</div>`;
+  th.scrollTop=th.scrollHeight;
+  const a=agent(l);
+  $("#agentRead").innerHTML=`<span class="k">Read</span><span>${esc(a.summary)}</span><span class="k">Class</span><span>${esc(a.cls)}</span><span class="k">Track</span><span>${l.thread.length?"Track "+a.track+" · "+SEQ[a.track].label:"None yet"}</span>${a.format?`<span class="k">Format</span><span>${esc(a.format)}</span>`:""}`;
+  const outs=l.thread.filter(m=>m.o&&m.k&&m.k[0]===a.track).map(m=>+m.k[1]);
+  $("#agentSteps").innerHTML=["Day 0","Day 2","Day 5","Day 9","Day 14"].map((d,i)=>{ const done=(i===0?(l.thread.some(m=>m.k==="opener")||outs.includes(0)):outs.includes(i)); const due=a.step===i&&!a.done; return `<div class="${done?"done":due?"due":""}">${d}</div>`; }).join("");
+  $("#agentDraft").textContent=a.draft||(a.done?"Nothing to send.":"No draft. Handle by hand.");
+  $("#agentChecks").innerHTML=a.draft?checksHtml(voiceCheck(a.draft,{company:a.step===0&&a.track==="B"&&!l.thread.length})):"";
+  $("#markSent").disabled=!a.draft; $("#markSent").textContent=a.step===0&&!l.thread.length?"Mark opener as sent":a.b2?"Mark bubble 2 as sent":"Mark as sent";
+}
+$("#convLead").addEventListener("change",e=>{sel=e.target.value;renderConv()});
+$("#simSend").addEventListener("click",()=>{ const t=$("#simText").value.trim(); if(!t) return; const l=LEADS.find(x=>x.id===sel); if(!l) return; l.thread.push({d:0,o:0,t}); saveThreads(); if(l.status==="Sent"||l.status==="Not sent") l.status="Replied"; if(/remove|stop|unsubscribe|not interested/i.test(t)) l.status="Opted out"; $("#simText").value=""; renderAll(); toast("Reply received, thread re-read"); });
+$("#markSent").addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===sel); if(!l) return; const a=agent(l); if(!a.draft) return;
+  const fields={outreach_status:l.status,last_contact:today()};
+  if(!l.thread.length){ l.thread.push({d:0,o:1,k:"opener"}); l.status="Sent"; fields.outreach_status="Sent"; fields.opener=opener(l); } else if(a.b2){ l.thread.push({d:0,o:1,k:"b2"}); } else { l.thread.push({d:0,o:1,k:a.track+String(a.step)}); }
+  saveThreads(); renderAll(); toast("Marked as sent"); pushLead(l,fields); });
+$("#snooze").addEventListener("click",()=>toast("Snoozed until tomorrow"));
+$("#copyDraft").addEventListener("click",()=>copy($("#agentDraft").textContent));
+
+/* ---------- who answers each number ----------
+   phone_tier A = the owner's own mobile, B = the clinic WhatsApp that reception reads first, C = a landline or directory number.
+   The buyer is the decision maker named in the authority research cell, else the owner column. */
+const WHO={A:{tag:"Owner",cls:"ok"},B:{tag:"Reception",cls:"warn"},C:{tag:"Landline",cls:"bad"}};
+function whoTag(tier){ const w=WHO[String(tier||"").toUpperCase()]; return `<span class="who ${w?w.cls:""}" title="${w?(tier==="A"?"Owner's personal mobile":tier==="B"?"Clinic WhatsApp, reception answers first":"Landline or directory number"):"Phone tier not recorded in the sheet"}">${w?w.tag:"Unknown"}</span>`; }
+function numbers(l){ const out=[]; const p=cell(l,"phone_primary")||l.phone||"", s=cell(l,"phone_secondary"); if(p) out.push({num:p,tier:cell(l,"phone_tier").toUpperCase(),primary:true}); if(s) out.push({num:s,tier:cell(l,"phone_secondary_tier").toUpperCase(),primary:false}); return out; }
+/* Decision maker's personal Instagram: column decision_maker_instagram (URL) and dm_instagram_note
+   written as "Dr Name | Role | HIGH/MEDIUM/LOW/NOT FOUND | evidence". */
+function dmIg(l){ const u=cell(l,"decision_maker_instagram"), p=cell(l,"dm_instagram_note").split("|").map(s=>s.trim());
+  return {url:/^https?:\/\/(www\.)?instagram\.com\//i.test(u)?u:"",name:p[0]||"",role:p[1]||"",conf:(p[2]||"").toUpperCase(),ev:p.slice(3).join(" | "),checked:!!(u||p[0]||p[2])}; }
+function igHandle(u){ const m=String(u).match(/instagram\.com\/([^/?#]+)/i); return m?"@"+m[1]:u; }
+function igTag(l){ const g=dmIg(l); return g.url?`<a class="who ig" href="${esc(g.url)}" target="_blank" rel="noopener" title="${esc((g.name||"Decision maker")+"'s Instagram"+(g.conf?" · "+g.conf+" confidence":""))}">IG ${esc(igHandle(g.url))}</a>`:""; }
+function decisionMaker(l){ const m=cell(l,"authority").match(/DECISION MAKER\s*[=:]\s*([^\n;]+)/i); const fromAuth=m&&!/^not found/i.test(m[1].trim())?m[1].replace(/\s*\(.*$/,"").replace(/,.*$/,""):"";
+  return (fromAuth||l.owner||dmIg(l).name||"").trim(); }
+function buyerNumber(l){
+  const ns=numbers(l), dm=decisionMaker(l), a=ns.find(n=>n.tier==="A");
+  if(a) return {num:a.num,tier:"A",direct:true,primary:a.primary,dm,text:"Direct line. "+(dm?dm+"'s":"The owner's")+" own mobile, no gatekeeper."};
+  const b=ns.find(n=>n.tier==="B")||ns[0];
+  if(!b) return {num:"",tier:"",direct:false,primary:false,dm,text:"No number on file."};
+  const ig=dmIg(l).url, igTxt=ig?" Or message "+(dm||"them")+" directly on Instagram: "+igHandle(ig)+".":"";
+  return {num:b.num,tier:b.tier||"",direct:false,primary:b.primary,dm,text:(dm?"No direct line yet. Reception answers this number: address the message to "+dm+" so it gets forwarded.":"No direct line, and no decision maker named yet. Ask who owns the clinic.")+igTxt};
+}
+/* Order for the Leads table: owner numbers first (tier A anywhere), then clinic WhatsApp, then the rest; fit score breaks ties. */
+function leadOrder(list){ if($("#leadSort").value!=="owner") return list; const rank=l=>{ const ns=numbers(l); return ns.some(n=>n.tier==="A")?0:ns.some(n=>n.tier==="B")?1:2; }; return list.slice().sort((x,y)=>rank(x)-rank(y)||y.fit-x.fit); }
+$("#leadInfo").addEventListener("click",e=>{ const b=e.target.closest("[data-copy-num]"); if(b) copy(localNum(b.dataset.copyNum)); const i=e.target.closest("[data-copy-ig]"); if(i) copy(i.dataset.copyIg); });
+
+/* ---------- lead details (Conversation screen) ----------
+   Who answers the number (phone tier), who decides, and the 8 research stages from the sheet
+   (research columns: research_score, potential, current_situation ... next_step, not_found_ask_on_call, research_sources). */
+const TIER_TXT={A:"Owner's personal mobile. Goes straight to the decision maker.",B:"Clinic WhatsApp. Reception reads it first, so address the message to the owner and they forward it.",C:"Landline or directory number, not WhatsApp. Find a better number."};
+const TIER_WHO={A:"Owner's personal mobile",B:"Clinic WhatsApp, reception answers",C:"Landline or directory"};
+const STAGES=[["current_situation","1. Current situation"],["problems","2. Problems"],["impact","3. Impact"],["existing_solution","4. Existing solution"],["interest","5. Interest"],["authority","6. Authority"],["budget","7. Budget"],["next_step","8. Next step"]];
+function cell(l,k){ const r=l.row||{}; const key=Object.keys(r).find(x=>x.trim().toLowerCase()===k.toLowerCase()); return key?String(r[key]==null?"":r[key]).trim():""; }
+function stageParse(t){ const m=t.match(/^\s*([01])\s*pt\b[^\n]*/i); return m?{pt:+m[1],head:m[0].replace(/^\s*[01]\s*pt\s*[-:]?\s*/i,"").trim(),body:t.slice(m[0].length).replace(/^\s*\n/,"").trim()}:{pt:null,head:"",body:t}; }
+function budgetTag(t){ if(!t) return ["","Not checked"]; if(/not affordable|unaffordable|cannot afford|too tight/i.test(t)) return ["bad","Not affordable"]; if(/affordable/i.test(t)||/^\s*1\s*pt/i.test(t)) return ["ok","Affordable"]; if(/^\s*0\s*pt/i.test(t)) return ["bad","Not affordable"]; return ["","Unclear"]; }
+function linkify(v){ return /^https?:\/\/\S+$/i.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:esc(v); }
+function renderLeadInfo(l){
+  const box=$("#leadInfo"); if(!l){ box.hidden=true; return; } box.hidden=false;
+  const tier=cell(l,"phone_tier").toUpperCase(), tier2=cell(l,"phone_secondary_tier").toUpperCase(), sec=cell(l,"phone_secondary");
+  const bt=budgetTag(cell(l,"budget")), score=cell(l,"research_score"), pot=cell(l,"potential"), role=cell(l,"owner_role"), grp=cell(l,"clinic_group");
+  const b=buyerNumber(l), dm=decisionMaker(l);
+  const top=[
+    ["Reach the buyer",b.num?`<span style="font-family:var(--mono)">+${esc(b.num)}</span>${whoTag(b.direct?"A":b.tier)} <button type="button" class="btn sm" data-copy-num="${esc(b.num)}">Copy</button><div class="note">${esc(b.text)}</div>`:`<span class="note">No number on file.</span>`],
+    ["Numbers",`<div class="nums">${numbers(l).map(n=>`<div><span class="mono">+${esc(n.num)}</span>${whoTag(n.tier)}<span class="note"> · ${esc(TIER_WHO[n.tier]||"tier not recorded")}</span></div>`).join("")||`<span class="note">None</span>`}</div><div class="note">${esc(TIER_TXT[tier]||"Record the phone tier in the sheet: A owner mobile, B clinic WhatsApp, C landline.")}</div>`],
+    ["Decision maker",`${dm?esc(dm):"Not named"}<div class="note">${esc(role&&role!=="Unknown"?role:(dmIg(l).role||role||"Role unknown"))}${grp?" · "+esc(grp):""}</div>`
+      +(()=>{ const g=dmIg(l); if(g.url) return `<div style="margin-top:6px">${igTag(l).replace('class="who ig"','class="who ig" style="margin-left:0"')} <button type="button" class="btn sm" data-copy-ig="${esc(g.url)}">Copy</button>${g.conf?` <span class="pill ${g.conf==="HIGH"?"ok":g.conf==="LOW"?"bad":""}">${esc(g.conf)}</span>`:""}</div>${g.ev?`<div class="note">${esc(g.ev)}</div>`:""}`;
+        return `<div class="note">Instagram: ${g.checked?"searched, not found"+(g.ev?". "+esc(g.ev):""):"not checked yet"}</div>`; })()],
+    ["Potential",pot?`<span class="pill ${/high/i.test(pot)?"ok":/low/i.test(pot)?"bad":""}">${esc(pot)}</span> ${esc(score)}${score?"/8":""}`:`<span class="note">Not researched yet</span>`],
+    ["Budget",`<span class="pill ${bt[0]}">${bt[1]}</span><div class="note">${esc(stageParse(cell(l,"budget")).head||"No budget check in the sheet yet")}</div>`],
+    ["Status",`${esc(l.status)}<div class="note">Fit ${l.fit}/5 · ${esc(cell(l,"est_daily_messages")||"volume unknown")} msgs/day · ${esc(l.cityShort)}${cell(l,"state")?", "+esc(cell(l,"state")):""}</div>`]
+  ];
+  $("#infoTop").innerHTML=top.map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("#infoStages").innerHTML=STAGES.map(([k,label])=>{ const t=cell(l,k); if(!t) return `<div class="stage"><div class="hd">${label}<span class="pill">Not researched</span></div></div>`; const p=stageParse(t);
+      return `<div class="stage"><div class="hd">${label}${p.pt!=null?`<span class="pill ${p.pt?"ok":"bad"}">${p.pt} pt</span>`:""}${p.head?`<span class="note">${esc(p.head)}</span>`:""}</div>${p.body?`<div class="body">${esc(p.body)}</div>`:""}</div>`; }).join("")
+    +(cell(l,"not_found_ask_on_call")?`<div class="stage"><div class="hd">Ask on the call</div><div class="body">${esc(cell(l,"not_found_ask_on_call"))}</div></div>`:"")
+    +(cell(l,"research_sources")?`<div class="stage"><div class="hd">Sources${cell(l,"research_date")?` <span class="note">${esc(cell(l,"research_date"))}</span>`:""}</div><div class="body">${cell(l,"research_sources").split(/\n+/).map(x=>linkify(x.trim())).join("<br>")}</div></div>`:"");
+  const shown=new Set(["id","clinic_name","phone_primary","phone_tier","phone_secondary","phone_secondary_tier","owner_dentist_name","owner_role","clinic_group","potential","research_score","outreach_status","fit_score","est_daily_messages","city","state","not_found_ask_on_call","research_sources","research_date","decision_maker_instagram","dm_instagram_note","row_number",...STAGES.map(x=>x[0])]);
+  $("#infoAll").innerHTML=SHEET_COLS.filter(k=>!shown.has(k)).map(k=>{ const v=cell(l,k); return `<div><div class="k">${esc(k)}</div><div class="v${v?"":" note"}">${v?v.split(/\n/).map(linkify).join("<br>"):"blank"}</div></div>`; }).join("");
+}
+
+/* ---------- sheet screen: every column of the Google Sheet, edited in place ----------
+   A cell edit updates the lead here, then goes to the sheet through the update webhook as {id, column: value}.
+   The n8n bridge must let every column through (Pick fields node). */
+let sheetQ="", sheetEdit=null;
+function sheetCols(){ return SHEET_COLS.filter(k=>k!=="row_number"); }
+function cellVal(l,k){ return k==="outreach_status"?l.status:String((l.row||{})[k]==null?"":(l.row||{})[k]); }
+function renderSheet(){
+  if($("#s-sheet").hidden) return;
+  const cols=sheetCols(), q=sheetQ.trim().toLowerCase();
+  const rows=LEADS.filter(l=>!q||cols.some(k=>cellVal(l,k).toLowerCase().includes(q)));
+  $("#sheetCount").textContent=LEADS.length?rows.length+" of "+LEADS.length+" rows · "+cols.length+" columns"+(SRC==="sheet"?"":" · sample, not connected"):"";
+  $("#sheetTable thead").innerHTML="<tr><th>#</th>"+cols.map(k=>`<th title="${esc(k)}">${esc(k)}</th>`).join("")+"</tr>";
+  $("#sheetTable tbody").innerHTML=rows.map(l=>{ const pd=PENDING[l.id]||{}; return `<tr data-id="${l.id}"><td>${esc((l.row||{}).row_number==null?"":(l.row||{}).row_number)}</td>`+cols.map(k=>{ const v=cellVal(l,k); return `<td class="cell${k in pd?" pend":""}" data-k="${esc(k)}" tabindex="0" title="${esc(v)}">${esc(v.split("\n")[0])}${v.includes("\n")?" …":""}</td>`; }).join("")+"</tr>"; }).join("")
+   ||`<tr><td colspan="${cols.length+1}" class="sys" style="padding:24px;text-align:center">${LEADS.length?"No rows match the search.":"No rows yet. Open Settings, enter the n8n address and key, then press Load leads from sheet."}</td></tr>`;
+}
+function openCell(td){
+  if(sheetEdit) closeCell(true);
+  const tr=td.closest("tr[data-id]"); const l=LEADS.find(x=>x.id===tr.dataset.id); if(!l) return; const k=td.dataset.k, v=cellVal(l,k);
+  let el; if(k==="outreach_status"){ el=document.createElement("select"); el.innerHTML=STATUSES.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join(""); }
+  else if(v.includes("\n")||v.length>80){ el=document.createElement("textarea"); el.value=v; }
+  else { el=document.createElement("input"); el.type="text"; el.value=v; }
+  td.classList.add("edit"); td.textContent=""; td.appendChild(el); sheetEdit={td,el,l,k,v}; el.focus(); if(el.select) el.select();
+  el.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.preventDefault(); closeCell(false); } else if(e.key==="Enter"&&(el.tagName!=="TEXTAREA"||e.ctrlKey)){ e.preventDefault(); closeCell(true); } });
+  el.addEventListener("blur",()=>closeCell(true));
+  if(el.tagName==="SELECT") el.addEventListener("change",()=>closeCell(true));
+}
+function closeCell(commit){ const e=sheetEdit; if(!e) return; sheetEdit=null; const nv=commit?String(e.el.value):e.v; if(nv!==e.v) setCell(e.l,e.k,nv); else renderSheet(); }
+function setCell(l,k,v){
+  if(!l.row) l.row={}; l.row[k]=v; if(PENDING[l.id]&&k in PENDING[l.id]) PENDING[l.id][k]=v;
+  const th=l.thread, nl=rowToLead(l.row); Object.assign(l,nl); l.thread=th; applySavedNames();
+  renderAll(); toast(k+" updated"); pushLead(l,{[k]:v}).then(()=>renderSheet());
+}
+$("#sheetTable").addEventListener("click",e=>{ const td=e.target.closest("td.cell"); if(!td||td.classList.contains("edit")) return; openCell(td); });
+$("#sheetTable").addEventListener("keydown",e=>{ const td=e.target.closest("td.cell"); if(!td||td.classList.contains("edit")) return; if(e.key==="Enter"||e.key==="F2"){ e.preventDefault(); openCell(td); } });
+$("#sheetQ").addEventListener("input",e=>{ sheetQ=e.target.value; renderSheet(); });
+function sheetCsv(){ const cols=sheetCols(), q=x=>'"'+String(x==null?"":x).replace(/"/g,'""')+'"'; return [cols.map(q).join(",")].concat(LEADS.map(l=>cols.map(k=>q(cellVal(l,k))).join(","))).join("\r\n"); }
+$("#sheetCsv").addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+sheetCsv()],{type:"text/csv"})); a.download="outreach-sheet-"+today()+".csv"; document.body.appendChild(a); a.click(); a.remove(); toast("CSV downloaded"); });
+$("#loadSheet3").addEventListener("click",()=>{ if(!S.hookBase){ go("settings"); toast("Set the webhook address first"); return; } loadSheet(); });
+
+/* ---------- settings ---------- */
+function renderSettings(){ setCfgStatus(); $("#goal").value=S.goal; $("#winFrom").value=S.winFrom; $("#winTo").value=S.winTo; $("#openerSender").value=S.openerSender; $("#fuSender").value=S.fuSender; $("#spelling").value=S.spelling; $("#hookBase").value=S.hookBase; $("#hookKey").value=S.hookKey; }
+[["goal",v=>S.goal=Math.max(1,+v||20)],["winFrom",v=>S.winFrom=v],["winTo",v=>S.winTo=v],["openerSender",v=>S.openerSender=v.trim()||"Zachary"],["fuSender",v=>S.fuSender=v.trim()||"Max"],["spelling",v=>S.spelling=v],["hookBase",v=>S.hookBase=hookBase(v)||v.trim()],["hookKey",v=>S.hookKey=v.trim()]]
+ .forEach(([id,fn])=>$("#"+id).addEventListener("change",e=>{fn(e.target.value);save();renderAll()}));
+$("#testHook").addEventListener("click",async()=>{ setHookStatus("Testing…"); try{ const rows=await hook("leads"); const n=Array.isArray(rows)?rows.length:1; setHookStatus("Connected. The sheet has "+n+" rows. Press Load leads from sheet to use them."); toast("Connection works"); }catch(e){ setHookStatus("Not connected: "+e.message); toast("Connection failed"); } });
+$("#loadSheet").addEventListener("click",loadSheet);
+$("#cfgPush").addEventListener("click",async()=>{ if(SRC!=="sheet"){ toast("Load the sheet first"); return; } if(!CFG_ROW){ toast("The sheet has no APP-CONFIG row yet"); return; } CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); const ok=await pushCfg(); toast(ok?"Saved to the sheet":"Not saved, see the note"); });
+$("#cfgBackup").addEventListener("click",()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([backupJson()],{type:"application/json"})); a.download="outreach-desk-backup-"+new Date().toISOString().slice(0,10)+".json"; document.body.appendChild(a); a.click(); a.remove(); toast("Backup downloaded"); });
+$("#cfgRestore").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>restoreBackup(String(r.result)); r.readAsText(f); e.target.value=""; });
+$("#cfgUndo").addEventListener("click",()=>{ let prev=null; try{ prev=JSON.parse(localStorage.getItem("od-cfg-prev")||"null"); }catch(e){} if(!prev){ toast("Nothing to undo"); return; } applyCfg(prev); CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); try{ localStorage.removeItem("od-cfg-prev"); }catch(e){} renderTpl(true); applySavedNames(); renderAll(); pushCfg(); toast("Previous formats restored"); });
+$("#loadSheet2").addEventListener("click",()=>{ if(!S.hookBase){ go("settings"); toast("Set the webhook address first"); return; } loadSheet(); });
+
+/* ---------- shell ---------- */
+function go(id){ document.querySelectorAll(".nav").forEach(b=>b.toggleAttribute("aria-current",b.dataset.go===id)); document.querySelectorAll(".nav[aria-current]").forEach(b=>b.setAttribute("aria-current","page"));
+  ["overview","groups","leads","sheet","opener","conversation","settings"].forEach(s=>$("#s-"+s).hidden=s!==id); renderAll(); window.scrollTo({top:0}); }
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function renderAll(){ renderSource(); renderOverview(); renderGroups(); renderLeads(); renderSheet(); renderOpener(); renderConv(); renderSettings(); }
+/* Local number for pasting into WhatsApp search: drop the 60 country code, e.g. 601139058505 -> 1139058505. */
+function localNum(p){ return String(p||"").replace(/\D/g,"").replace(/^60/,""); }
+$("#convCopy").addEventListener("click",e=>{ const b=e.target.closest("button[data-copy]"); if(!b) return; const l=LEADS.find(x=>x.id===sel); if(!l) return; copy(b.dataset.copy==="phone"?localNum(l.phone):l.clinic); });
+function copy(t){ const done=()=>toast("Copied"); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(()=>fallback()); } else fallback();
+  function fallback(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch(e){toast("Select and copy by hand")} ta.remove(); } }
+/* ---------- search every lead ----------
+   Matches every word typed against every sheet cell of the lead (id, clinic, dentist, phone with or without 60, city,
+   Instagram, research...). Strongest matches first: id, clinic name, dentist, phone, then anything else.
+   Enter or a tap opens the lead on the Conversation screen, which shows the full record. "/" jumps to the box. */
+let gHits=[], gOn=0;
+function gsearch(q){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean); if(!words.length) return [];
+  return LEADS.map(l=>{
+    const phones=[l.phone,cell(l,"phone_secondary")].filter(Boolean).map(p=>p.replace(/\D/g,"")), local=phones.map(p=>p.replace(/^60/,"0")).join(" ");
+    const top=[l.id,l.clinic,l.owner,decisionMaker(l),phones.join(" "),local].join(" ").toLowerCase();
+    const all=(top+" "+Object.values(l.row||{}).join(" ")+" "+l.status).toLowerCase();
+    if(!words.every(w=>all.includes(w.replace(/^\+/,"")))) return null;
+    const cl=l.clinic.toLowerCase(), wb=w=>new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(cl);
+    let s=cl.includes(words.join(" "))?50:0;
+    words.forEach(w=>{ if(l.id.toLowerCase()===w) s+=100; if(cl.includes(w)) s+=wb(w)?20:10; if(top.includes(w)) s+=5; });
+    return {l,s};
+  }).filter(Boolean).sort((a,b)=>b.s-a.s||a.l.id.localeCompare(b.l.id)).map(x=>x.l);
+}
+function gMark(t,words){ let h=esc(t); words.forEach(w=>{ if(w.length<2) return; h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/&/g,"&amp;")+")","ig"),"<mark>$1</mark>"); }); return h; }
+function renderGres(){
+  const q=$("#gq").value.trim(), box=$("#gres");
+  if(!q){ box.hidden=true; box.innerHTML=""; gHits=[]; return; }
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  gHits=gsearch(q); gOn=Math.min(gOn,Math.max(0,gHits.length-1));
+  if(!LEADS.length){ box.innerHTML=`<div class="none">No leads loaded yet. Connect the sheet in Settings.</div>`; box.hidden=false; return; }
+  box.innerHTML=(gHits.length?`<div class="none">${gHits.length} lead${gHits.length===1?"":"s"} found${gHits.length>30?", showing the first 30":""}</div>`:`<div class="none">No lead matches “${esc(q)}”.</div>`)
+    +gHits.slice(0,30).map((l,i)=>{ const dm=decisionMaker(l), pot=cell(l,"potential");
+      return `<button type="button" data-id="${esc(l.id)}" class="${i===gOn?"on":""}"><div class="l1">${gMark(l.id+" · "+l.clinicShort,words)}</div><div class="l2">${gMark([dm||"Owner not named",l.phone?"0"+localNum(l.phone):"",l.cityShort,l.status,pot].filter(Boolean).join(" · "),words)}</div></button>`; }).join("");
+  box.hidden=false;
+}
+function gOpen(id){ if(!LEADS.find(l=>l.id===id)) return; sel=id; $("#gq").value=""; renderGres(); $("#gq").blur(); go("conversation"); toast(id+" opened"); }
+$("#gq").addEventListener("input",()=>{ gOn=0; renderGres(); });
+$("#gq").addEventListener("focus",renderGres);
+$("#gq").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(!gHits.length) return; gOn=(gOn+(e.key==="ArrowDown"?1:-1)+Math.min(gHits.length,30))%Math.min(gHits.length,30); renderGres(); }
+  else if(e.key==="Enter"){ e.preventDefault(); if(gHits[gOn]) gOpen(gHits[gOn].id); }
+  else if(e.key==="Escape"){ $("#gq").value=""; renderGres(); $("#gq").blur(); } });
+$("#gres").addEventListener("mousedown",e=>e.preventDefault());
+$("#gres").addEventListener("click",e=>{ const b=e.target.closest("button[data-id]"); if(b) gOpen(b.dataset.id); });
+document.addEventListener("click",e=>{ if(!e.target.closest(".gsearch")) $("#gres").hidden=true; });
+document.addEventListener("keydown",e=>{ if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable){ e.preventDefault(); $("#gq").focus(); } });
+let tt; function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1600); }
+$("#openerLead").innerHTML=leadOptions(); $("#convLead").innerHTML=leadOptions(); renderPalette(); renderTpl(true);
+const h=(location.hash||"").slice(1); go(["overview","groups","leads","sheet","opener","conversation","settings"].includes(h)?h:"overview");
+/* Load the sheet on open when the address and key are saved, and again when you come back after 10 minutes away. */
+if(S.hookBase&&S.hookKey) loadSheet(); else setHookStatus("Not connected. Enter the n8n address and key, then press Test connection.");
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&S.hookBase&&S.hookKey&&Date.now()-lastLoad>600000) loadSheet(); });
+</script>
+
+</body>
+</html>
