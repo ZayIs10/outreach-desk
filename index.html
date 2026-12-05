@@ -429,12 +429,21 @@ details.more summary{cursor:pointer;font-weight:700;margin:12px 0 6px;color:var(
             <button class="btn primary" id="copyOpener">Copy</button>
             <button class="btn" id="nextLead">Generate for next lead</button>
             <select class="in" id="genGroup" style="width:auto" aria-label="Generate for"><option value="all">All groups</option><option value="A">Group A only</option><option value="B">Group B only</option><option value="none">No group only</option></select>
+            <label class="toggle"><input type="checkbox" id="genIgOnly"><span class="sw"></span>Instagram leads only</label>
             <button class="btn green" id="genAll">Generate all (Not sent)</button>
           </div>
           <div class="row" style="justify-content:space-between;margin:18px 0 10px"><h3 style="margin:0">Bubble 2</h3><span class="note">Send after they answer the opener</span></div>
           <div class="msgbox" id="b2Out"></div>
           <div class="checks" id="b2Checks"></div>
           <div class="row" style="margin-top:12px"><button class="btn primary" id="copyB2">Copy bubble 2</button></div>
+          <div class="row" style="justify-content:space-between;margin:18px 0 10px"><h3 style="margin:0">Instagram opener</h3><span class="note" id="igWho"></span></div>
+          <div id="igHas">
+            <div class="msgbox" id="igOut"></div>
+            <div class="checks" id="igChecks"></div>
+            <div class="row" style="margin-top:12px"><button class="btn primary" id="copyIg">Copy Instagram opener</button><a class="btn" id="openIg" href="#" target="_blank" rel="noopener">Open profile</a><button class="btn" id="copyIgHandle">Copy handle</button></div>
+            <p class="note" style="margin-top:8px">Goes straight to the owner, so there is no forward request. Messages from an account they don't follow land in their message requests.</p>
+          </div>
+          <p class="note" id="igNone" hidden></p>
         </div>
       </div>
       <div class="card" style="margin-top:14px">
@@ -450,6 +459,10 @@ details.more summary{cursor:pointer;font-weight:700;margin:12px 0 6px;color:var(
         <p class="note" style="margin-bottom:8px">One format for every group. Click inside it, then press a field above to drop it in.</p>
         <div class="tpl" id="tpl2" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Bubble 2 format"></div>
         <div class="row" style="margin-top:10px"><button class="btn sm" id="resetTpl2">Reset bubble 2 to default</button></div>
+        <h3 style="margin-top:18px">Instagram opener format</h3>
+        <p class="note" style="margin-bottom:8px">One format for every group. Used only for leads with the owner's Instagram in decision_maker_instagram. name and role come from dm_instagram_note, so the message greets the person who owns the profile.</p>
+        <div class="tpl" id="tplIg" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Instagram opener format"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="resetTplIg">Reset Instagram opener to default</button></div>
       </div>
       <div id="allOpeners" class="openers"></div>
     </section>
@@ -579,6 +592,9 @@ const SEQ={
    {{role}} becomes "the owner", "the founder", "the principal dentist"... from the sheet; see roleOf(). */
 const DEFAULT_TPL="Hi {{name}}, {{sender}} here. I saw you're {{role}} of {{clinic}}, so I'll keep it short.\n\nI've been asking clinic front desks what's hardest about WhatsApp. The same two things keep coming up: replying while patients are at the counter, and catching up on the messages that came in overnight. By the time the reply goes out, some patients have gone quiet.\n\nIs that happening at {{clinic}} too, or have you already solved it?";
 const DEFAULT_TPL2="That's what I work on. It's an AI receptionist for WhatsApp. For you, it means three things. Every enquiry gets a reply in under a minute, even at 10pm, so fewer patients book elsewhere while waiting. Your front desk stays with the patient in front of them. And you can see how many enquiries came in and how many became bookings.\n\nIt doesn't replace your team. It takes the repeat questions off them.\n\nWould a 10-minute call this week be useful? I can show you how it would handle a typical enquiry at {{clinic}}.";
+/* Instagram opener (2026-12-05): sent by DM to the owner's own profile (decision_maker_instagram). No receptionist in
+   between, so no forward request. Does not claim front desks have told us anything: no outreach has been answered yet. */
+const DEFAULT_TPL_IG="Hi {{name}}, {{sender}} here. I came across your profile and saw you're {{role}} of {{clinic}}, so I'll keep it short.\n\nWhen patients message a clinic on WhatsApp after closing, or while the front desk is with a patient, the reply often goes out hours later. By then some of them have gone quiet.\n\nIs that happening at {{clinic}} too, or have you already solved it?";
 /* Column headers of the sheet, in sheet order. Replaced by the real headers every time the sheet loads. */
 let SHEET_COLS=["id","clinic_name","clinic_group","owner_dentist_name","owner_role","phone_primary","phone_tier","phone_source_url","whatsapp_verified","phone_secondary","phone_secondary_tier","email","website","instagram","facebook","google_maps_url","address","city","state","google_rating","google_reviews","branches","services_high_ticket","runs_ads","whatsapp_cta_on_site","fit_score","est_daily_messages","language","date_collected","outreach_status","last_contact","assigned_to","notes","opener"];
 /* Fields the app works out itself. Everything else in a {{...}} must be a sheet column header. */
@@ -594,10 +610,10 @@ const BANNED=["chatbot","bot","nlp","rag","llm","api","n8n","supabase","platform
 const STATUSES=["Not sent","Sent","Replied","Demo booked","Trial","Won","Not a fit","Opted out"];
 
 /* ---------- settings ---------- */
-const S={goal:20,winFrom:"09:00",winTo:"18:00",openerSender:"Zachary",fuSender:"Max",spelling:"Flowlzy",tpl:DEFAULT_TPL,tpl2:DEFAULT_TPL2,fmtV:2,painOn:true,pain:"afterhours",hookBase:"",hookKey:""};
+const S={goal:20,winFrom:"09:00",winTo:"18:00",openerSender:"Zachary",fuSender:"Max",spelling:"Flowlzy",tpl:DEFAULT_TPL,tpl2:DEFAULT_TPL2,tplIg:DEFAULT_TPL_IG,fmtV:2,painOn:true,pain:"afterhours",hookBase:"",hookKey:""};
 let SAVED_FMTV=2;
 try{ const o=JSON.parse(localStorage.getItem("od-settings")||"{}"); if(Object.keys(o).length) SAVED_FMTV=+o.fmtV||1; Object.assign(S,o); }catch(e){}
-S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2;
+S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2; S.tplIg=migrateTpl(S.tplIg)||DEFAULT_TPL_IG;
 function save(){try{localStorage.setItem("od-settings",JSON.stringify(S))}catch(e){} markCfgChanged();}
 
 /* ---------- A/B group test: two opener formats, each lead in A, B or no group ---------- */
@@ -673,7 +689,7 @@ const CFG_ID="APP-CONFIG";
 let CFGMETA={updated:0,dirty:false}; try{Object.assign(CFGMETA,JSON.parse(localStorage.getItem("od-cfgmeta")||"{}"))}catch(e){}
 function saveCfgMeta(){try{localStorage.setItem("od-cfgmeta",JSON.stringify(CFGMETA))}catch(e){}}
 let CFG_ROW=false, cfgTimer=null, cfgLastSaved=0;
-function cfgLocalIsCustom(){ return S.tpl!==DEFAULT_TPL||G.A.tpl!==DEFAULT_TPL||G.B.tpl!==DEFAULT_TPL||Object.keys(G.map).length>0||Object.keys(NAMES).length>0; }
+function cfgLocalIsCustom(){ return S.tpl!==DEFAULT_TPL||S.tplIg!==DEFAULT_TPL_IG||G.A.tpl!==DEFAULT_TPL||G.B.tpl!==DEFAULT_TPL||Object.keys(G.map).length>0||Object.keys(NAMES).length>0; }
 /* First run of this version in a browser that already holds custom formats: count them as changed now, so they reach the sheet. */
 if(!CFGMETA.updated&&cfgLocalIsCustom()){ CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
 /* Format version 2 (2026-11-30): the new opener replaces the old Track B Day 0 format in the default and both groups.
@@ -684,11 +700,11 @@ function upgradeFormats(){
   try{ localStorage.setItem("od-settings",JSON.stringify(S)); localStorage.setItem("od-groups",JSON.stringify(G)); }catch(e){}
 }
 if(SAVED_FMTV<2){ upgradeFormats(); CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
-function cfgSnapshot(){ return {v:1,updated:CFGMETA.updated,S:{tpl:S.tpl,tpl2:S.tpl2,fmtV:S.fmtV,painOn:S.painOn,pain:S.pain,openerSender:S.openerSender,fuSender:S.fuSender,spelling:S.spelling,goal:S.goal,winFrom:S.winFrom,winTo:S.winTo},G:{A:G.A,B:G.B,map:G.map},names:NAMES}; }
+function cfgSnapshot(){ return {v:1,updated:CFGMETA.updated,S:{tpl:S.tpl,tpl2:S.tpl2,tplIg:S.tplIg,fmtV:S.fmtV,painOn:S.painOn,pain:S.pain,openerSender:S.openerSender,fuSender:S.fuSender,spelling:S.spelling,goal:S.goal,winFrom:S.winFrom,winTo:S.winTo},G:{A:G.A,B:G.B,map:G.map},names:NAMES}; }
 function applyCfg(c){
   if(!c||typeof c!=="object") return false;
   if(c.S&&typeof c.S==="object"){ const o=Object.assign({},c.S); delete o.hookBase; delete o.hookKey; Object.assign(S,o); }
-  S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2;
+  S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2; S.tplIg=migrateTpl(S.tplIg)||DEFAULT_TPL_IG;
   if(c.G&&typeof c.G==="object"){ if(c.G.A) Object.assign(G.A,c.G.A); if(c.G.B) Object.assign(G.B,c.G.B); if(c.G.map&&typeof c.G.map==="object") G.map=c.G.map; }
   G.A.tpl=migrateTpl(G.A.tpl)||DEFAULT_TPL; G.B.tpl=migrateTpl(G.B.tpl)||DEFAULT_TPL;
   if(c.names&&typeof c.names==="object") NAMES=c.names;
@@ -801,8 +817,22 @@ function openerInfo(l,cfg){
 function bubble2Info(l){ return tplInfo(S.tpl2,l,cfgFor(l)); }
 function bubble2(l){ return bubble2Info(l).t; }
 function bubble2Checks(l){ const i=bubble2Info(l); const c=voiceCheck(i.t); if(i.unknown.length) c.push({c:"bad",t:"Not a sheet column: "+i.unknown.join(", ")}); return c; }
+/* Instagram opener: greets the person who owns the profile (dm_instagram_note), not always the owner column. */
+function hasIg(l){ return !!dmIg(l).url; }
+function igLead(l){
+  const g=dmIg(l); const nm=g.name.replace(/\(.*?\)/g,"").replace(/\s+/g," ").trim();
+  if(!nm) return l;
+  const last=nm.split(" ").pop().toLowerCase();
+  const same=!!l.nameUsed&&l.nameUsed.toLowerCase().includes(last);
+  const name=same?l.nameUsed:(/\bDr\.?\s/i.test(nm)?nm.replace(/^.*?\bDr\.?\s+/i,"Dr "):nm);
+  return Object.assign({},l,{nameUsed:name,roleUsed:roleOf(g.role)||(same?l.roleUsed:"")});
+}
+function igInfo(l){ return tplInfo(S.tplIg,igLead(l),cfgFor(l)); }
+function igOpener(l){ return igInfo(l).t; }
+function igChecks(l){ const i=igInfo(l); const c=voiceCheck(i.t); if(i.unknown.length) c.push({c:"bad",t:"Not a sheet column: "+i.unknown.join(", ")}); return c; }
 function tplInfo(t,l,cfg){
   let pain=cfg.painOn?PAIN[cfg.pain](l):"";
+  if(!l.nameUsed) t=t.replace(/and saw you're \{\{role\}\} (of|at) \{\{clinic\}\}/g,"and wanted to ask about {{clinic}}");
   /* Nobody named: talk to the clinic. Named but role unknown: do not claim they own it. */
   if(!l.nameUsed) t=t.replace(/I saw you're \{\{role\}\} (of|at) /g,"I'm reaching out to ");
   else if(!l.roleUsed) t=t.replace(/you're \{\{role\}\} of /g,"you're at ");
@@ -927,6 +957,15 @@ function renderOpener(){
   const note=$("#openerGroupNote"); note.hidden=!g; note.textContent=g?"This lead is in Group "+g+". The pain point switch and the format below are the Group "+g+" settings, shared with the Group test screen. Leads in Group "+(g==="A"?"B":"A")+" use their own format.":"";
   $("#openerOut").textContent=opener(l); $("#openerChecks").innerHTML=checksHtml(openerChecks(l));
   $("#b2Out").textContent=bubble2(l); $("#b2Checks").innerHTML=checksHtml(bubble2Checks(l));
+  renderIg(l);
+}
+function renderIg(l){
+  const g=dmIg(l), on=!!g.url;
+  $("#igHas").hidden=!on; $("#igNone").hidden=on;
+  $("#igWho").textContent=on?igHandle(g.url)+(g.conf?" · "+g.conf+" confidence":""):"";
+  if(!on){ $("#igNone").textContent=g.checked?"Searched, no personal Instagram found for this lead. Use the WhatsApp opener.":"No owner Instagram in decision_maker_instagram for this lead yet. Use the WhatsApp opener."; return; }
+  $("#igOut").textContent=igOpener(l); $("#igChecks").innerHTML=checksHtml(igChecks(l));
+  $("#openIg").href=g.url;
 }
 /* ---------- format editor (fields are chips, words are plain text) ---------- */
 function chipHtml(k,inEditor){ const app=k in APP_FIELDS, known=app||SHEET_COLS.includes(k);
@@ -957,7 +996,7 @@ function makeEditor(el,get,set,after){
   el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); document.execCommand("insertLineBreak"); } });
   return api;
 }
-function refreshOpenerOut(){ const l=LEADS.find(x=>x.id===sel); if(!l) return; $("#openerOut").textContent=opener(l); $("#openerChecks").innerHTML=checksHtml(openerChecks(l)); $("#b2Out").textContent=bubble2(l); $("#b2Checks").innerHTML=checksHtml(bubble2Checks(l)); }
+function refreshOpenerOut(){ const l=LEADS.find(x=>x.id===sel); if(!l) return; $("#openerOut").textContent=opener(l); $("#openerChecks").innerHTML=checksHtml(openerChecks(l)); $("#b2Out").textContent=bubble2(l); $("#b2Checks").innerHTML=checksHtml(bubble2Checks(l)); renderIg(l); }
 /* The Opener screen edits whichever format the selected lead uses: its group's, or the no-group default. */
 function curCfg(){ const l=LEADS.find(x=>x.id===sel); return l?cfgFor(l):S; }
 function saveCfg(c){ if(c===S) save(); else saveG(); }
@@ -965,12 +1004,13 @@ const ED=makeEditor($("#tpl"),()=>curCfg().tpl,v=>{const c=curCfg(); c.tpl=v; sa
 const EDG={A:makeEditor($("#tplA"),()=>G.A.tpl,v=>{G.A.tpl=v;saveG();},()=>renderGroupExamples()),
            B:makeEditor($("#tplB"),()=>G.B.tpl,v=>{G.B.tpl=v;saveG();},()=>renderGroupExamples())};
 const ED2=makeEditor($("#tpl2"),()=>S.tpl2,v=>{S.tpl2=v; save();},refreshOpenerOut);
-function renderTpl(force){ ED.render(force); ED2.render(force); EDG.A.render(force); EDG.B.render(force); }
+const EDI=makeEditor($("#tplIg"),()=>S.tplIg,v=>{S.tplIg=v; save();},refreshOpenerOut);
+function renderTpl(force){ ED.render(force); ED2.render(force); EDI.render(force); EDG.A.render(force); EDG.B.render(force); }
 function paletteHtml(){ return {app:Object.keys(APP_FIELDS).map(k=>`<button type="button" class="chip appf" data-k="${k}" title="${esc(APP_FIELDS[k])}">${k}</button>`).join(""),
   sheet:SHEET_COLS.map(k=>`<button type="button" class="chip" data-k="${esc(k)}" title="Sheet column ${esc(k)}">${esc(k)}</button>`).join("")}; }
 function renderPalette(){ const h=paletteHtml(); $("#palApp").innerHTML=h.app; $("#palSheet").innerHTML=h.sheet; $("#gPalApp").innerHTML=h.app; $("#gPalSheet").innerHTML=h.sheet; }
 function wirePalette(id,target){ const pal=$(id); pal.addEventListener("mousedown",e=>e.preventDefault()); pal.addEventListener("click",e=>{ const b=e.target.closest("button.chip"); if(b) target().insert(b.dataset.k); }); }
-const opTarget=()=>activeEditor===ED2?ED2:ED;
+const opTarget=()=>activeEditor===ED2?ED2:activeEditor===EDI?EDI:ED;
 wirePalette("#palApp",opTarget); wirePalette("#palSheet",opTarget);
 const groupTarget=()=>EDG[gTab];
 wirePalette("#gPalApp",groupTarget); wirePalette("#gPalSheet",groupTarget);
@@ -982,20 +1022,29 @@ $("#resetTpl").addEventListener("click",()=>{const c=curCfg(); c.tpl=DEFAULT_TPL
 $("#copyOpener").addEventListener("click",()=>copy($("#openerOut").textContent));
 $("#copyB2").addEventListener("click",()=>copy($("#b2Out").textContent));
 $("#resetTpl2").addEventListener("click",()=>{ S.tpl2=DEFAULT_TPL2; save(); renderTpl(true); renderOpener(); toast("Bubble 2 reset"); });
+$("#resetTplIg").addEventListener("click",()=>{ S.tplIg=DEFAULT_TPL_IG; save(); renderTpl(true); renderOpener(); toast("Instagram opener reset"); });
+$("#copyIg").addEventListener("click",()=>copy($("#igOut").textContent));
+$("#copyIgHandle").addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===sel); if(l&&hasIg(l)) copy(igHandle(dmIg(l).url)); });
+$("#genIgOnly").addEventListener("change",()=>{ $("#allOpeners").innerHTML=""; });
 $("#nextLead").addEventListener("click",()=>{ const pool=LEADS.filter(groupFilter($("#genGroup").value)); if(!pool.length){ toast("No leads in that group"); return; } const i=pool.findIndex(x=>x.id===sel); sel=pool[(i+1)%pool.length].id; renderOpener(); });
 $("#genGroup").addEventListener("change",()=>{ $("#allOpeners").innerHTML=""; });
 function openersHtml(list,label){
   return `<h3 style="margin-top:8px">${list.length} openers, ${label}, marked Not sent</h3>`+list.map(l=>{const t=opener(l); const g=groupOf(l);
-    return `<div class="opener"><div class="h"><b>${l.id} · ${esc(l.clinicShort)}${g?" · Group "+g:""}</b><span class="row"><span style="font-family:var(--mono);font-size:15px">${esc(localNum(l.phone))}</span><button class="btn sm cpn" data-id="${l.id}">Copy number</button><button class="btn sm cp">Copy message</button><button class="btn sm cp2" data-id="${l.id}" title="Send after they answer the opener">Copy bubble 2</button></span></div><div class="t">${esc(t)}</div><div class="checks">${checksHtml(openerChecks(l))}</div></div>`}).join("");
+    return `<div class="opener"><div class="h"><b>${l.id} · ${esc(l.clinicShort)}${g?" · Group "+g:""}</b><span class="row"><span style="font-family:var(--mono);font-size:15px">${esc(localNum(l.phone))}</span><button class="btn sm cpn" data-id="${l.id}">Copy number</button><button class="btn sm cp">Copy message</button><button class="btn sm cp2" data-id="${l.id}" title="Send after they answer the opener">Copy bubble 2</button></span></div><div class="t">${esc(t)}</div><div class="checks">${checksHtml(openerChecks(l))}</div>${igBlockHtml(l)}</div>`}).join("");
+}
+/* Instagram version under the WhatsApp one, only when the owner's Instagram is in the sheet. */
+function igBlockHtml(l){ if(!hasIg(l)) return ""; const g=dmIg(l);
+  return `<div class="h" style="margin-top:12px"><b>Instagram · <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(igHandle(g.url))}</a>${g.conf?" · "+esc(g.conf):""}</b><span class="row"><button class="btn sm cpig" data-id="${l.id}">Copy Instagram opener</button></span></div><div class="t ig">${esc(igOpener(l))}</div><div class="checks">${checksHtml(igChecks(l))}</div>`;
 }
 function wireCopy(root){
   root.querySelectorAll(".cp").forEach(b=>b.addEventListener("click",()=>copy(b.closest(".opener").querySelector(".t").textContent)));
+  root.querySelectorAll(".cpig").forEach(b=>b.addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===b.dataset.id); if(l) copy(igOpener(l)); }));
   root.querySelectorAll(".cp2").forEach(b=>b.addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===b.dataset.id); if(l) copy(bubble2(l)); }));
   root.querySelectorAll(".cpn").forEach(b=>b.addEventListener("click",()=>{ const l=LEADS.find(x=>x.id===b.dataset.id); if(l) copy(localNum(l.phone)); }));
 }
 $("#genAll").addEventListener("click",()=>{
-  const gf=$("#genGroup").value; const list=LEADS.filter(l=>l.status==="Not sent").filter(groupFilter(gf));
-  $("#allOpeners").innerHTML=openersHtml(list,groupLabel(gf)); wireCopy($("#allOpeners"));
+  const gf=$("#genGroup").value, igOnly=$("#genIgOnly").checked; const list=LEADS.filter(l=>l.status==="Not sent").filter(groupFilter(gf)).filter(l=>!igOnly||hasIg(l));
+  $("#allOpeners").innerHTML=openersHtml(list,groupLabel(gf)+(igOnly?", with the owner's Instagram":"")); wireCopy($("#allOpeners"));
   toast(list.length+" openers generated");
 });
 
