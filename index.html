@@ -965,7 +965,7 @@ function renderIg(l){
   $("#igWho").textContent=on?igHandle(g.url)+(g.conf?" · "+g.conf+" confidence":""):"";
   if(!on){ $("#igNone").textContent=g.checked?"Searched, no personal Instagram found for this lead. Use the WhatsApp opener.":"No owner Instagram in decision_maker_instagram for this lead yet. Use the WhatsApp opener."; return; }
   $("#igOut").textContent=igOpener(l); $("#igChecks").innerHTML=checksHtml(igChecks(l));
-  $("#openIg").href=g.url;
+  $("#openIg").href=g.url; $("#openIg").dataset.igId=l.id; $("#openIg").textContent="Copy opener and open profile";
 }
 /* ---------- format editor (fields are chips, words are plain text) ---------- */
 function chipHtml(k,inEditor){ const app=k in APP_FIELDS, known=app||SHEET_COLS.includes(k);
@@ -1034,7 +1034,7 @@ function openersHtml(list,label){
 }
 /* Instagram version under the WhatsApp one, only when the owner's Instagram is in the sheet. */
 function igBlockHtml(l){ if(!hasIg(l)) return ""; const g=dmIg(l);
-  return `<div class="h" style="margin-top:12px"><b>Instagram · <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(igHandle(g.url))}</a>${g.conf?" · "+esc(g.conf):""}</b><span class="row"><button class="btn sm cpig" data-id="${l.id}">Copy Instagram opener</button></span></div><div class="t ig">${esc(igOpener(l))}</div><div class="checks">${checksHtml(igChecks(l))}</div>`;
+  return `<div class="h" style="margin-top:12px"><b>Instagram · <a data-ig-id="${esc(l.id)}" href="${esc(g.url)}" target="_blank" rel="noopener">${esc(igHandle(g.url))}</a>${g.conf?" · "+esc(g.conf):""}</b><span class="row"><button class="btn sm cpig" data-id="${l.id}">Copy Instagram opener</button></span></div><div class="t ig">${esc(igOpener(l))}</div><div class="checks">${checksHtml(igChecks(l))}</div>`;
 }
 function wireCopy(root){
   root.querySelectorAll(".cp").forEach(b=>b.addEventListener("click",()=>copy(b.closest(".opener").querySelector(".t").textContent)));
@@ -1161,7 +1161,7 @@ function numbers(l){ const out=[]; const p=cell(l,"phone_primary")||l.phone||"",
 function dmIg(l){ const u=cell(l,"decision_maker_instagram"), p=cell(l,"dm_instagram_note").split("|").map(s=>s.trim());
   return {url:/^https?:\/\/(www\.)?instagram\.com\//i.test(u)?u:"",name:p[0]||"",role:p[1]||"",conf:(p[2]||"").toUpperCase(),ev:p.slice(3).join(" | "),checked:!!(u||p[0]||p[2])}; }
 function igHandle(u){ const m=String(u).match(/instagram\.com\/([^/?#]+)/i); return m?"@"+m[1]:u; }
-function igTag(l){ const g=dmIg(l); return g.url?`<a class="who ig" href="${esc(g.url)}" target="_blank" rel="noopener" title="${esc((g.name||"Decision maker")+"'s Instagram"+(g.conf?" · "+g.conf+" confidence":""))}">IG ${esc(igHandle(g.url))}</a>`:""; }
+function igTag(l){ const g=dmIg(l); return g.url?`<a class="who ig" data-ig-id="${esc(l.id)}" href="${esc(g.url)}" target="_blank" rel="noopener" title="${esc("Opens "+(g.name||"the decision maker")+"'s Instagram and copies the Instagram opener"+(g.conf?" · "+g.conf+" confidence":""))}">IG ${esc(igHandle(g.url))}</a>`:""; }
 function decisionMaker(l){ const m=cell(l,"authority").match(/DECISION MAKER\s*[=:]\s*([^\n;]+)/i); const fromAuth=m&&!/^not found/i.test(m[1].trim())?m[1].replace(/\s*\(.*$/,"").replace(/,.*$/,""):"";
   return (fromAuth||l.owner||dmIg(l).name||"").trim(); }
 function buyerNumber(l){
@@ -1174,7 +1174,7 @@ function buyerNumber(l){
 }
 /* Order for the Leads table: owner numbers first (tier A anywhere), then clinic WhatsApp, then the rest; fit score breaks ties. */
 function leadOrder(list){ if($("#leadSort").value!=="owner") return list; const rank=l=>{ const ns=numbers(l); return ns.some(n=>n.tier==="A")?0:ns.some(n=>n.tier==="B")?1:2; }; return list.slice().sort((x,y)=>rank(x)-rank(y)||y.fit-x.fit); }
-$("#leadInfo").addEventListener("click",e=>{ const b=e.target.closest("[data-copy-num]"); if(b) copy(localNum(b.dataset.copyNum)); const i=e.target.closest("[data-copy-ig]"); if(i) copy(i.dataset.copyIg); });
+$("#leadInfo").addEventListener("click",e=>{ const b=e.target.closest("[data-copy-num]"); if(b) copy(localNum(b.dataset.copyNum)); const i=e.target.closest("[data-copy-ig]"); if(i) copy(i.dataset.copyIg); const o=e.target.closest("[data-copy-igop]"); if(o){ const l=LEADS.find(x=>x.id===o.dataset.copyIgop); if(l) copy(igOpener(l)); } });
 
 /* ---------- lead details (Conversation screen) ----------
    Who answers the number (phone tier), who decides, and the 8 research stages from the sheet
@@ -1195,7 +1195,7 @@ function renderLeadInfo(l){
     ["Reach the buyer",b.num?`<span style="font-family:var(--mono)">+${esc(b.num)}</span>${whoTag(b.direct?"A":b.tier)} <button type="button" class="btn sm" data-copy-num="${esc(b.num)}">Copy</button><div class="note">${esc(b.text)}</div>`:`<span class="note">No number on file.</span>`],
     ["Numbers",`<div class="nums">${numbers(l).map(n=>`<div><span class="mono">+${esc(n.num)}</span>${whoTag(n.tier)}<span class="note"> · ${esc(TIER_WHO[n.tier]||"tier not recorded")}</span></div>`).join("")||`<span class="note">None</span>`}</div><div class="note">${esc(TIER_TXT[tier]||"Record the phone tier in the sheet: A owner mobile, B clinic WhatsApp, C landline.")}</div>`],
     ["Decision maker",`${dm?esc(dm):"Not named"}<div class="note">${esc(role&&role!=="Unknown"?role:(dmIg(l).role||role||"Role unknown"))}${grp?" · "+esc(grp):""}</div>`
-      +(()=>{ const g=dmIg(l); if(g.url) return `<div style="margin-top:6px">${igTag(l).replace('class="who ig"','class="who ig" style="margin-left:0"')} <button type="button" class="btn sm" data-copy-ig="${esc(g.url)}">Copy</button>${g.conf?` <span class="pill ${g.conf==="HIGH"?"ok":g.conf==="LOW"?"bad":""}">${esc(g.conf)}</span>`:""}</div>${g.ev?`<div class="note">${esc(g.ev)}</div>`:""}`;
+      +(()=>{ const g=dmIg(l); if(g.url) return `<div style="margin-top:6px">${igTag(l).replace('class="who ig"','class="who ig" style="margin-left:0"')} <button type="button" class="btn sm" data-copy-ig="${esc(g.url)}">Copy</button>${g.conf?` <span class="pill ${g.conf==="HIGH"?"ok":g.conf==="LOW"?"bad":""}">${esc(g.conf)}</span>`:""}</div>${g.ev?`<div class="note">${esc(g.ev)}</div>`:""}<div class="igop"><div class="note" style="margin:10px 0 6px">Instagram opener for ${esc(igHandle(g.url))}</div><div class="msgbox" style="font-size:15px">${esc(igOpener(l))}</div><div class="row" style="margin-top:8px"><a class="btn sm primary" data-ig-id="${esc(l.id)}" href="${esc(g.url)}" target="_blank" rel="noopener">Copy opener and open profile</a><button type="button" class="btn sm" data-copy-igop="${esc(l.id)}">Copy opener</button></div></div>`;
         return `<div class="note">Instagram: ${g.checked?"searched, not found"+(g.ev?". "+esc(g.ev):""):"not checked yet"}</div>`; })()],
     ["Potential",pot?`<span class="pill ${/high/i.test(pot)?"ok":/low/i.test(pot)?"bad":""}">${esc(pot)}</span> ${esc(score)}${score?"/8":""}`:`<span class="note">Not researched yet</span>`],
     ["Budget",`<span class="pill ${bt[0]}">${bt[1]}</span><div class="note">${esc(stageParse(cell(l,"budget")).head||"No budget check in the sheet yet")}</div>`],
@@ -1269,8 +1269,10 @@ function renderAll(){ renderSource(); renderOverview(); renderGroups(); renderLe
 /* Local number for pasting into WhatsApp search: drop the 60 country code, e.g. 601139058505 -> 1139058505. */
 function localNum(p){ return String(p||"").replace(/\D/g,"").replace(/^60/,""); }
 $("#convCopy").addEventListener("click",e=>{ const b=e.target.closest("button[data-copy]"); if(!b) return; const l=LEADS.find(x=>x.id===sel); if(!l) return; copy(b.dataset.copy==="phone"?localNum(l.phone):l.clinic); });
-function copy(t){ const done=()=>toast("Copied"); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(()=>fallback()); } else fallback();
+function copy(t,msg){ const done=()=>toast(msg||"Copied"); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done).catch(()=>fallback()); } else fallback();
   function fallback(){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch(e){toast("Select and copy by hand")} ta.remove(); } }
+/* Pressing any Instagram profile link copies that lead's Instagram opener first, so it is ready to paste in the DM. */
+document.addEventListener("click",e=>{ const a=e.target.closest("a[data-ig-id]"); if(!a) return; const l=LEADS.find(x=>x.id===a.dataset.igId); if(!l||!hasIg(l)) return; copy(igOpener(l),"Instagram opener copied. Paste it in the DM"); },true);
 /* ---------- search every lead ----------
    Matches every word typed against every sheet cell of the lead (id, clinic, dentist, phone with or without 60, city,
    Instagram, research...). Strongest matches first: id, clinic name, dentist, phone, then anything else.
@@ -1312,7 +1314,7 @@ $("#gres").addEventListener("mousedown",e=>e.preventDefault());
 $("#gres").addEventListener("click",e=>{ const b=e.target.closest("button[data-id]"); if(b) gOpen(b.dataset.id); });
 document.addEventListener("click",e=>{ if(!e.target.closest(".gsearch")) $("#gres").hidden=true; });
 document.addEventListener("keydown",e=>{ if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable){ e.preventDefault(); $("#gq").focus(); } });
-let tt; function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1600); }
+let tt; function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),m.length>20?2800:1600); }
 $("#openerLead").innerHTML=leadOptions(); $("#convLead").innerHTML=leadOptions(); renderPalette(); renderTpl(true);
 const h=(location.hash||"").slice(1); go(["overview","groups","leads","sheet","opener","conversation","settings"].includes(h)?h:"overview");
 /* Load the sheet on open when the address and key are saved, and again when you come back after 10 minutes away. */
