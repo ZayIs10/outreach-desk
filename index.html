@@ -460,7 +460,7 @@ details.more summary{cursor:pointer;font-weight:700;margin:12px 0 6px;color:var(
         <div class="tpl" id="tpl2" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Bubble 2 format"></div>
         <div class="row" style="margin-top:10px"><button class="btn sm" id="resetTpl2">Reset bubble 2 to default</button></div>
         <h3 style="margin-top:18px">Instagram opener format</h3>
-        <p class="note" style="margin-bottom:8px">One format for every group. Used only for leads with the owner's Instagram in decision_maker_instagram. name and role come from dm_instagram_note, so the message greets the person who owns the profile.</p>
+        <p class="note" style="margin-bottom:8px">One format for every group. Used only for leads with a personal Instagram in decision_maker_instagram. name and role come from dm_instagram_note, so the message greets the person who owns the profile. area is the clinic's city. roleline and roleask change with the person's role: owner, principal dentist, dentist, clinic manager or receptionist.</p>
         <div class="tpl" id="tplIg" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Instagram opener format"></div>
         <div class="row" style="margin-top:10px"><button class="btn sm" id="resetTplIg">Reset Instagram opener to default</button></div>
       </div>
@@ -592,13 +592,15 @@ const SEQ={
    {{role}} becomes "the owner", "the founder", "the principal dentist"... from the sheet; see roleOf(). */
 const DEFAULT_TPL="Hi {{name}}, {{sender}} here. I saw you're {{role}} of {{clinic}}, so I'll keep it short.\n\nI've been asking clinic front desks what's hardest about WhatsApp. The same two things keep coming up: replying while patients are at the counter, and catching up on the messages that came in overnight. By the time the reply goes out, some patients have gone quiet.\n\nIs that happening at {{clinic}} too, or have you already solved it?";
 const DEFAULT_TPL2="That's what I work on. It's an AI receptionist for WhatsApp. For you, it means three things. Every enquiry gets a reply in under a minute, even at 10pm, so fewer patients book elsewhere while waiting. Your front desk stays with the patient in front of them. And you can see how many enquiries came in and how many became bookings.\n\nIt doesn't replace your team. It takes the repeat questions off them.\n\nWould a 10-minute call this week be useful? I can show you how it would handle a typical enquiry at {{clinic}}.";
-/* Instagram opener (2026-12-05): sent by DM to the owner's own profile (decision_maker_instagram). No receptionist in
-   between, so no forward request. Does not claim front desks have told us anything: no outreach has been answered yet. */
-const DEFAULT_TPL_IG="Hi {{name}}, {{sender}} here. I came across your profile and saw you're {{role}} of {{clinic}}, so I'll keep it short.\n\nWhen patients message a clinic on WhatsApp after closing, or while the front desk is with a patient, the reply often goes out hours later. By then some of them have gone quiet.\n\nIs that happening at {{clinic}} too, or have you already solved it?";
+/* Instagram opener (2026-12-05, intro version): sent by DM to the profile in decision_maker_instagram. Introduces
+   Zachary first (the first lines are all the message-request preview shows), names the clinic's area, then a middle
+   line and a closing question chosen from the person's role: owner, principal dentist, dentist, clinic manager or
+   receptionist. Never mentions the product. See igRoleLine() and igRoleAsk(). */
+const DEFAULT_TPL_IG="Hi {{name}}, I'm {{sender}}. I work with dental clinics around {{area}} on one specific thing: what happens to patient enquiries after they message the clinic.\n\nI came across {{clinic}} and wanted to introduce myself properly rather than send a sales pitch.\n\n{{roleline}}\n\n{{roleask}}";
 /* Column headers of the sheet, in sheet order. Replaced by the real headers every time the sheet loads. */
 let SHEET_COLS=["id","clinic_name","clinic_group","owner_dentist_name","owner_role","phone_primary","phone_tier","phone_source_url","whatsapp_verified","phone_secondary","phone_secondary_tier","email","website","instagram","facebook","google_maps_url","address","city","state","google_rating","google_reviews","branches","services_high_ticket","runs_ads","whatsapp_cta_on_site","fit_score","est_daily_messages","language","date_collected","outreach_status","last_contact","assigned_to","notes","opener"];
 /* Fields the app works out itself. Everything else in a {{...}} must be a sheet column header. */
-const APP_FIELDS={name:"Dr plus the owner's name (owner_dentist_name, else the decision maker from the research). Empty when nobody is named, then the greeting changes to the clinic",role:"the owner, the founder, the principal dentist, the director... read from owner_role. When the role is unknown the sentence says 'you're at' instead",sender:"Opener sender from Settings",pain:"The pain line, only while the toggle is on",clinic:"clinic_name without the part in brackets",treatment:"First service in services_high_ticket",area:"city without the part in brackets"};
+const APP_FIELDS={name:"Dr plus the owner's name (owner_dentist_name, else the decision maker from the research). Empty when nobody is named, then the greeting changes to the clinic",role:"the owner, the founder, the principal dentist, the director... read from owner_role. When the role is unknown the sentence says 'you're at' instead",sender:"Opener sender from Settings",pain:"The pain line, only while the toggle is on",clinic:"clinic_name without the part in brackets",treatment:"First service in services_high_ticket",area:"city without the part in brackets",roleline:"Instagram middle line picked from the person's role: owner (growth and profit), principal dentist (clinical quality and clinic performance), dentist, clinic manager (daily operations) or receptionist (patient communication). Unknown role gets a neutral line",roleask:"Instagram closing question from the role: decision makers are asked if they are looking at this; a receptionist is asked who looks after enquiries"};
 /* Older saved formats used [Name] style tokens. */
 function migrateTpl(t){ return String(t||"").replace(/\[Name\]/g,"{{name}}").replace(/\[Sender\]/g,"{{sender}}").replace(/\[Pain\]/g,"{{pain}}").replace(/\[Clinic\]/g,"{{clinic}}").replace(/\[Treatment\]/g,"{{treatment}}").replace(/\[City\]/g,"{{area}}"); }
 const PAIN={
@@ -610,7 +612,7 @@ const BANNED=["chatbot","bot","nlp","rag","llm","api","n8n","supabase","platform
 const STATUSES=["Not sent","Sent","Replied","Demo booked","Trial","Won","Not a fit","Opted out"];
 
 /* ---------- settings ---------- */
-const S={goal:20,winFrom:"09:00",winTo:"18:00",openerSender:"Zachary",fuSender:"Max",spelling:"Flowlzy",tpl:DEFAULT_TPL,tpl2:DEFAULT_TPL2,tplIg:DEFAULT_TPL_IG,fmtV:2,painOn:true,pain:"afterhours",hookBase:"",hookKey:""};
+const S={goal:20,winFrom:"09:00",winTo:"18:00",openerSender:"Zachary",fuSender:"Max",spelling:"Flowlzy",tpl:DEFAULT_TPL,tpl2:DEFAULT_TPL2,tplIg:DEFAULT_TPL_IG,fmtV:3,painOn:true,pain:"afterhours",hookBase:"",hookKey:""};
 let SAVED_FMTV=2;
 try{ const o=JSON.parse(localStorage.getItem("od-settings")||"{}"); if(Object.keys(o).length) SAVED_FMTV=+o.fmtV||1; Object.assign(S,o); }catch(e){}
 S.tpl=migrateTpl(S.tpl)||DEFAULT_TPL; S.tpl2=migrateTpl(S.tpl2)||DEFAULT_TPL2; S.tplIg=migrateTpl(S.tplIg)||DEFAULT_TPL_IG;
@@ -694,12 +696,18 @@ function cfgLocalIsCustom(){ return S.tpl!==DEFAULT_TPL||S.tplIg!==DEFAULT_TPL_I
 if(!CFGMETA.updated&&cfgLocalIsCustom()){ CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
 /* Format version 2 (2026-11-30): the new opener replaces the old Track B Day 0 format in the default and both groups.
    The old formats are kept in localStorage "od-tpl-v1". */
-function upgradeFormats(){
-  try{ localStorage.setItem("od-tpl-v1",JSON.stringify({S:S.tpl,A:G.A.tpl,B:G.B.tpl})); }catch(e){}
-  S.tpl=DEFAULT_TPL; G.A.tpl=DEFAULT_TPL; G.B.tpl=DEFAULT_TPL; if(!S.tpl2) S.tpl2=DEFAULT_TPL2; S.fmtV=2;
+/* Format versions: 2 = opener + bubble 2 (2026-11-30), 3 = Instagram intro opener (2026-12-05). Old formats stay in localStorage. */
+function upgradeFormats(from){
+  from=+from||1;
+  if(from<2){
+    try{ localStorage.setItem("od-tpl-v1",JSON.stringify({S:S.tpl,A:G.A.tpl,B:G.B.tpl})); }catch(e){}
+    S.tpl=DEFAULT_TPL; G.A.tpl=DEFAULT_TPL; G.B.tpl=DEFAULT_TPL; if(!S.tpl2) S.tpl2=DEFAULT_TPL2;
+  }
+  if(from<3){ try{ localStorage.setItem("od-tplig-v2",JSON.stringify({ig:S.tplIg})); }catch(e){} S.tplIg=DEFAULT_TPL_IG; }
+  S.fmtV=3;
   try{ localStorage.setItem("od-settings",JSON.stringify(S)); localStorage.setItem("od-groups",JSON.stringify(G)); }catch(e){}
 }
-if(SAVED_FMTV<2){ upgradeFormats(); CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
+if(SAVED_FMTV<3){ upgradeFormats(SAVED_FMTV); CFGMETA.updated=Date.now(); CFGMETA.dirty=true; saveCfgMeta(); }
 function cfgSnapshot(){ return {v:1,updated:CFGMETA.updated,S:{tpl:S.tpl,tpl2:S.tpl2,tplIg:S.tplIg,fmtV:S.fmtV,painOn:S.painOn,pain:S.pain,openerSender:S.openerSender,fuSender:S.fuSender,spelling:S.spelling,goal:S.goal,winFrom:S.winFrom,winTo:S.winTo},G:{A:G.A,B:G.B,map:G.map},names:NAMES}; }
 function applyCfg(c){
   if(!c||typeof c!=="object") return false;
@@ -708,8 +716,8 @@ function applyCfg(c){
   if(c.G&&typeof c.G==="object"){ if(c.G.A) Object.assign(G.A,c.G.A); if(c.G.B) Object.assign(G.B,c.G.B); if(c.G.map&&typeof c.G.map==="object") G.map=c.G.map; }
   G.A.tpl=migrateTpl(G.A.tpl)||DEFAULT_TPL; G.B.tpl=migrateTpl(G.B.tpl)||DEFAULT_TPL;
   if(c.names&&typeof c.names==="object") NAMES=c.names;
-  const old=(+((c.S||{}).fmtV)||1)<2;
-  if(old) upgradeFormats();
+  const v=+((c.S||{}).fmtV)||1, old=v<3;
+  if(old) upgradeFormats(v);
   CFGMETA.updated=old?Date.now():(+c.updated||Date.now()); CFGMETA.dirty=old; saveCfgMeta();
   try{ localStorage.setItem("od-settings",JSON.stringify(S)); localStorage.setItem("od-groups",JSON.stringify(G)); localStorage.setItem("od-names",JSON.stringify(NAMES)); }catch(e){}
   return true;
@@ -805,7 +813,7 @@ function fill(t,l){
    .replace(/\[City\]/g,l.cityShort).replace(/\[Sender\]/g,S.openerSender).replace(/\[FU\]/g,S.fuSender).replace(/\[Co\]/g,S.spelling);
 }
 function fieldValue(k,l,pain){
-  switch(k){ case "name":return l.nameUsed; case "role":return l.roleUsed||""; case "sender":return S.openerSender; case "pain":return pain; case "clinic":return l.clinicShort; case "treatment":return l.treatment; case "area":return l.cityShort; }
+  switch(k){ case "name":return l.nameUsed; case "role":return l.roleUsed||""; case "sender":return S.openerSender; case "pain":return pain; case "clinic":return l.clinicShort; case "treatment":return l.treatment; case "area":return l.cityShort.split(/\s*\/\s*/)[0].trim(); case "roleline":return igRoleLine(l); case "roleask":return igRoleAsk(l); }
   if(l.row&&Object.prototype.hasOwnProperty.call(l.row,k)) return l.row[k]==null?"":String(l.row[k]).trim();
   return null;
 }
@@ -825,13 +833,36 @@ function igLead(l){
   const last=nm.split(" ").pop().toLowerCase();
   const same=!!l.nameUsed&&l.nameUsed.toLowerCase().includes(last);
   const name=same?l.nameUsed:(/\bDr\.?\s/i.test(nm)?nm.replace(/^.*?\bDr\.?\s+/i,"Dr "):nm);
-  return Object.assign({},l,{nameUsed:name,roleUsed:roleOf(g.role)||(same?l.roleUsed:"")});
+  const kind=igRoleKind(g.role||(same?cell(l,"owner_role"):""));
+  /* Managers and receptionists are not dentists: greet them by name, without Dr. */
+  const greet=/manager|reception/.test(kind)?name.replace(/^Dr\.?\s+/i,""):name;
+  return Object.assign({},l,{nameUsed:greet,roleUsed:roleOf(g.role)||(same?l.roleUsed:""),roleKind:kind});
 }
+/* Role buckets for the Instagram intro. The role text comes from dm_instagram_note (or owner_role). */
+function igRoleKind(r){ const t=String(r||"").toLowerCase();
+  if(/reception|front desk|patient coordinator|customer service/.test(t)) return "reception";
+  if(/manager|operations|practice admin|administrator/.test(t)) return "manager";
+  if(/\bowner\b|founder|\bceo\b|chief executive|person in charge|managing director|\bdirector\b(?!.*clinical)/.test(t)&&!/^clinical director$/.test(t.trim())) return "owner";
+  if(/principal|lead dentist|managing dentist|clinical director|\bleads\b/.test(t)) return "principal";
+  if(/dentist|orthodont|periodont|endodont|prosthodont|oral surgeon|\bdr\b/.test(t)) return "dentist";
+  return ""; }
+function igRoleLine(l){ const c=l.clinicShort, as=l.roleUsed?"As "+l.roleUsed+",":"As the owner,";
+  switch(l.roleKind){
+    case "owner": return as+" you're probably focused on growing "+c+" more than on the daily inbox. The part I look at is the enquiries that come in but never become appointments, because that's growth the clinic already paid for.";
+    case "principal": return "You're looking after both the patients in the chair and how the clinic performs, so I'll keep this short. I focus on patients who message in, wait too long for a reply, and book somewhere else.";
+    case "dentist": return "You're with patients in the chair most of the day, so I'll keep this short. I focus on patients who message the clinic, wait too long for a reply, and book somewhere else.";
+    case "manager": return "Since you run the day-to-day at "+c+", you'll know how much of the team's time goes to answering the same questions on WhatsApp and Instagram. That's the part of the operation I work on.";
+    case "reception": return "You're the first person every patient speaks to, so you'll know this better than anyone: the same questions all day, and the messages that pile up after closing. That's what I work on.";
+    default: return "You'll know better than I do how many enquiries reach "+c+" after closing or while the team is with patients. The part I look at is the ones that never become appointments.";
+  } }
+function igRoleAsk(l){ return l.roleKind==="reception"?"Who at "+l.clinicShort+" usually looks after how patient enquiries are handled?":"Is this something you're looking at this year, or is it already well handled at "+l.clinicShort+"?"; }
 function igInfo(l){ return tplInfo(S.tplIg,igLead(l),cfgFor(l)); }
 function igOpener(l){ return igInfo(l).t; }
 function igChecks(l){ const i=igInfo(l); const c=voiceCheck(i.t); if(i.unknown.length) c.push({c:"bad",t:"Not a sheet column: "+i.unknown.join(", ")}); return c; }
 function tplInfo(t,l,cfg){
   let pain=cfg.painOn?PAIN[cfg.pain](l):"";
+  /* No city in the sheet: drop the area clause rather than print "around ". */
+  if(!l.cityShort) t=t.replace(/ (around|in|near) \{\{area\}\}/g,"");
   if(!l.nameUsed) t=t.replace(/and saw you're \{\{role\}\} (of|at) \{\{clinic\}\}/g,"and wanted to ask about {{clinic}}");
   /* Nobody named: talk to the clinic. Named but role unknown: do not claim they own it. */
   if(!l.nameUsed) t=t.replace(/I saw you're \{\{role\}\} (of|at) /g,"I'm reaching out to ");
